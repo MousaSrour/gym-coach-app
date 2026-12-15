@@ -22,8 +22,10 @@ export const isStillUsedError = (error: unknown) =>
 export const isRaised = (error: unknown, name: string) =>
   isDbError(error) && error.message === name;
 
+/** fetch() reports a missing connection as a TypeError; our time limit as a TimeoutError. */
+const isConnectionError = (error: unknown) =>
+  error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError');
+
 /** Turns an error from a database call into a translation key. */
-export function dbErrorKey(error: unknown): ErrorKey {
-  // fetch() reports a missing connection as a TypeError.
-  return error instanceof TypeError ? 'errors.network' : 'errors.unknown';
-}
+export const dbErrorKey = (error: unknown): ErrorKey =>
+  isConnectionError(error) ? 'errors.network' : 'errors.unknown';
