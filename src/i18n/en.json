@@ -4,6 +4,7 @@
   },
   "common": {
     "loading": "Loading…",
+    "slowTitle": "This is taking longer than usual",
     "retry": "Try again",
     "logout": "Log out",
     "language": "Language",

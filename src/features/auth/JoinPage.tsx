@@ -6,7 +6,7 @@ import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
 import { buttonClass } from '@/components/buttonClass';
 import { Message } from '@/components/Message';
-import { Spinner } from '@/components/Spinner';
+import { Spinner, StartupSpinner } from '@/components/Spinner';
 import { TextField } from '@/components/TextField';
 import { checkInvite, joinWithInvite, logOut, type InviteInfo } from './api';
 import { useAuth } from './authContext';
@@ -31,7 +31,7 @@ export function JoinPage() {
 
   if (auth.status !== 'signedOut') {
     if (hasSubmitted) return <Navigate to="/" replace />;
-    if (auth.status === 'loading') return <Spinner />;
+    if (auth.status === 'loading') return <StartupSpinner />;
     return (
       <Message
         title={t('auth.joinTitle')}

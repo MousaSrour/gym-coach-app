@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet } from 'react-router';
 import { Button } from '@/components/Button';
 import { FullPageMessage } from '@/components/Message';
-import { FullPageSpinner, Spinner } from '@/components/Spinner';
+import { FullPageSpinner, StartupSpinner } from '@/components/Spinner';
 import type { UserRole } from '@/types/models';
 import { logOut } from './api';
 import { useAuth } from './authContext';
@@ -51,6 +51,6 @@ export function RequireRole({ role }: { role: UserRole }) {
 /** Login and "forgot password" make no sense for somebody who is signed in. */
 export function SignedOutOnly() {
   const auth = useAuth();
-  if (auth.status === 'loading') return <Spinner />;
+  if (auth.status === 'loading') return <StartupSpinner />;
   return auth.status === 'signedOut' ? <Outlet /> : <Navigate to="/" replace />;
 }

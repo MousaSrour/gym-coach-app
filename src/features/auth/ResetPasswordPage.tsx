@@ -4,7 +4,7 @@ import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
 import { buttonClass } from '@/components/buttonClass';
 import { Message } from '@/components/Message';
-import { Spinner } from '@/components/Spinner';
+import { StartupSpinner } from '@/components/Spinner';
 import { TextField } from '@/components/TextField';
 import { setNewPassword } from './api';
 import { useAuth } from './authContext';
@@ -23,7 +23,7 @@ export function ResetPasswordPage() {
   });
 
   if (form.isSuccess) return <Navigate to="/" replace />;
-  if (auth.status === 'loading') return <Spinner />;
+  if (auth.status === 'loading') return <StartupSpinner />;
   if (auth.status === 'signedOut') {
     return (
       <Message
