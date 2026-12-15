@@ -1,0 +1,4 @@
+dist
+package-lock.json
+src/types/database.types.ts
+*.sql

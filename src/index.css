@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+/* Change the look of the whole app here. */
+@theme {
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --font-sans: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-stone-50 text-stone-900 antialiased;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-not-allowed;
+  }
+}
