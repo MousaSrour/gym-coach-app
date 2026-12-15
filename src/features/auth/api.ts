@@ -1,0 +1,71 @@
+import type { Language } from '@/i18n/languages';
+import { supabase } from '@/lib/supabase';
+import type { Profile } from '@/types/models';
+
+export async function fetchProfile(userId: string): Promise<Profile> {
+  const { data } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single()
+    .throwOnError();
+  return data;
+}
+
+export async function saveLocale(userId: string, locale: Language): Promise<void> {
+  await supabase.from('profiles').update({ locale }).eq('id', userId).throwOnError();
+}
+
+export async function logIn(email: string, password: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+}
+
+export async function logOut(): Promise<void> {
+  // "local" keeps the user signed in on their other devices.
+  await supabase.auth.signOut({ scope: 'local' });
+}
+
+export interface InviteInfo {
+  coach_name: string;
+  client_name: string;
+}
+
+/** Returns null when the code is unknown, used or expired. */
+export async function checkInvite(code: string): Promise<InviteInfo | null> {
+  const { data } = await supabase.rpc('check_invite', { p_code: code }).throwOnError();
+  return data[0] ?? null;
+}
+
+interface JoinInput {
+  email: string;
+  password: string;
+  fullName: string;
+  inviteCode: string;
+  locale: string;
+}
+
+/** The database trigger `handle_new_user` validates the invite and creates the profile. */
+export async function joinWithInvite(input: JoinInput): Promise<{ needsConfirmation: boolean }> {
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      data: { full_name: input.fullName, invite_code: input.inviteCode, locale: input.locale },
+    },
+  });
+  if (error) throw error;
+  return { needsConfirmation: !data.session };
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+  if (error) throw error;
+}
+
+export async function setNewPassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}

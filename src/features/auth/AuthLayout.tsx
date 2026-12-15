@@ -1,0 +1,18 @@
+import { useTranslation } from 'react-i18next';
+import { Outlet } from 'react-router';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+
+export function AuthLayout() {
+  const { t } = useTranslation();
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 py-4">
+      <header className="flex items-center justify-between">
+        <span className="text-lg font-bold text-brand-800">{t('app.name')}</span>
+        <LanguageSwitcher />
+      </header>
+      <main className="flex flex-1 flex-col justify-center py-8">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
