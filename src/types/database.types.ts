@@ -139,6 +139,7 @@ export type Database = {
       };
       plan_exercises: {
         Row: {
+          added_by: string | null;
           duration_seconds: number | null;
           exercise_id: string;
           id: string;
@@ -152,6 +153,7 @@ export type Database = {
           weight_kg: number | null;
         };
         Insert: {
+          added_by?: string | null;
           duration_seconds?: number | null;
           exercise_id: string;
           id?: string;
@@ -165,6 +167,7 @@ export type Database = {
           weight_kg?: number | null;
         };
         Update: {
+          added_by?: string | null;
           duration_seconds?: number | null;
           exercise_id?: string;
           id?: string;
@@ -178,6 +181,13 @@ export type Database = {
           weight_kg?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'plan_exercises_added_by_fkey';
+            columns: ['added_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'plan_exercises_exercise_id_fkey';
             columns: ['exercise_id'];
@@ -322,9 +332,36 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_move_client: {
+        Args: { p_client_id: string; p_coach_id: string };
+        Returns: undefined;
+      };
+      admin_people: {
+        Args: never;
+        Returns: {
+          coach_id: string;
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          is_active: boolean;
+          last_workout_on: string;
+          role: Database['public']['Enums']['user_role'];
+          training_days: number;
+          workouts_in_week: number;
+        }[];
+      };
+      admin_set_active: {
+        Args: { p_is_active: boolean; p_user_id: string };
+        Returns: undefined;
+      };
       check_invite: {
         Args: { p_code: string };
-        Returns: { client_name: string; coach_name: string }[];
+        Returns: {
+          client_name: string;
+          coach_name: string;
+          role: Database['public']['Enums']['user_role'];
+        }[];
       };
       copy_plan_day: {
         Args: {
@@ -369,7 +406,7 @@ export type Database = {
         | 'cardio'
         | 'full_body'
         | 'other';
-      user_role: 'coach' | 'client';
+      user_role: 'coach' | 'client' | 'admin';
     };
     CompositeTypes: {
       [_ in never]: never;

@@ -120,7 +120,7 @@ describe('signup', () => {
   it('lets a visitor check a code but not list invites', async () => {
     const code = await db.createInvite(coachA, 'Mousa');
     expect(await db.as(null, `select * from check_invite($1)`, [code])).toEqual([
-      { coach_name: 'Coach', client_name: 'Mousa' },
+      { coach_name: 'Coach', client_name: 'Mousa', role: 'client' },
     ]);
     await expect(db.as(null, `select * from invites`)).rejects.toThrow(DENIED);
   });
@@ -175,8 +175,9 @@ describe('coach', () => {
 });
 
 describe('client', () => {
-  it('sees only their own profile, plan and planned exercises', async () => {
-    expect(await db.as(clientA, `select id from profiles`)).toEqual([{ id: clientA }]);
+  it('sees only their own and the coach’s profile, plan and planned exercises', async () => {
+    const ids = (await db.as<{ id: string }>(clientA, `select id from profiles`)).map((p) => p.id);
+    expect(ids.sort()).toEqual([clientA, coachA].sort());
     expect(await db.as(clientA, `select id from plan_days`)).toEqual([{ id: todayPlanDay }]);
     expect(await db.as(clientA, `select id from exercises`)).toEqual([{ id: benchPress }]);
     expect(await db.as(clientA2, `select id from plan_days`)).toEqual([]);

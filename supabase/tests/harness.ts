@@ -68,8 +68,19 @@ export class TestDb {
     await this.pg.exec(readFileSync(join(supabaseDir, 'seed.sql'), 'utf8'));
   }
 
-  async createCoach(email: string): Promise<string> {
-    await this.admin(`insert into private.coach_allowlist values ($1, $2)`, [email, 'Coach']);
+  async createCoach(email: string, name = 'Coach'): Promise<string> {
+    return this.createStaff(email, name, 'coach');
+  }
+
+  async createAdmin(email: string): Promise<string> {
+    return this.createStaff(email, 'Admin', 'admin');
+  }
+
+  private async createStaff(email: string, name: string, role: 'coach' | 'admin') {
+    await this.admin(
+      `insert into private.staff_allowlist (email, full_name, role) values ($1, $2, $3)`,
+      [email, name, role],
+    );
     return this.signUp(email);
   }
 
