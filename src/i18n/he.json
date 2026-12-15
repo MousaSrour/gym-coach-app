@@ -3,6 +3,7 @@
     "name": "Gym Coach"
   },
   "common": {
+    "coachName": "מאמן: {{name}}",
     "loading": "טוען…",
     "slowTitle": "הטעינה נמשכת יותר מהרגיל",
     "retry": "ניסיון נוסף",

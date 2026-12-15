@@ -28,6 +28,15 @@ const coach: Profile = {
 beforeEach(resetBackend);
 
 describe('role-based routing', () => {
+  it.each(['/coach/clients', '/coach/exercises'])(
+    'shows the name of the coach on %s',
+    async (path) => {
+      signIn(coach);
+      renderApp(path);
+      expect(await screen.findByText('Coach: Dana')).toBeInTheDocument();
+    },
+  );
+
   it.each(['/', '/coach'])('sends a visitor from %s to the login page', async (path) => {
     const { router } = renderApp(path);
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();

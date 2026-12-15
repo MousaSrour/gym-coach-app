@@ -3,6 +3,7 @@
     "name": "Gym Coach"
   },
   "common": {
+    "coachName": "Coach: {{name}}",
     "loading": "Loading…",
     "slowTitle": "This is taking longer than usual",
     "retry": "Try again",

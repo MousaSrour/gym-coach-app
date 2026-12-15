@@ -40,6 +40,11 @@ export function AppLayout({ nav = [] }: { nav?: NavItem[] }) {
       <main
         className={`mx-auto w-full max-w-5xl flex-1 px-4 py-6 ${nav.length > 0 ? 'pb-28 md:pb-6' : ''}`}
       >
+        {profile.role === 'coach' && (
+          <p className="mb-3 break-words text-stone-600">
+            {t('common.coachName', { name: profile.full_name })}
+          </p>
+        )}
         <Outlet />
       </main>
       <ScrollRestoration />
