@@ -13,3 +13,6 @@ dist
 
 supabase/.branches
 supabase/.temp
+
+# Logins made by `npm run test-clients`
+test-clients.txt

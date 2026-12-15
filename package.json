@@ -16,6 +16,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test-clients": "node --env-file=.env scripts/create-test-clients.mjs",
     "db:push": "npx --yes supabase@3 db push --remote",
     "gen:types": "npx --yes supabase@3 gen types typescript --remote --schema public > src/types/database.types.ts"
   },
