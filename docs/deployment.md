@@ -1,0 +1,126 @@
+# Putting the app online
+
+Do the [setup in the README](../README.md#setup) first, so the app works on your computer. Then follow
+these steps in order. Everything here is free and needs no credit card.
+
+The names of buttons can change over time; the idea of each step stays the same.
+
+## 1. Put the code on GitHub
+
+1. On [github.com/new](https://github.com/new), create a **public** repository. Leave it empty: no
+   README, no `.gitignore`.
+2. In the project folder, connect it and upload the code. Use your own address:
+
+   ```powershell
+   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+   ```
+
+   ```powershell
+   git push -u origin main
+   ```
+
+   The first time, a browser window asks you to log in to GitHub.
+
+`.env` and `test-clients.txt` are never uploaded; `.gitignore` excludes them.
+
+Under the **Actions** tab, the **CI** workflow now checks the formatting, the code, the tests and the
+build. It does this again after every upload.
+
+## 2. Put the app on Cloudflare Pages
+
+1. Create a free account at [dash.cloudflare.com](https://dash.cloudflare.com) and open
+   **Workers & Pages**.
+2. Choose **Create application**. At the bottom of the page, follow the link to continue to **Pages**,
+   then choose **Import an existing Git repository** and pick the repository.
+
+   Cloudflare suggests Workers for new projects. This guide is for **Pages**.
+
+3. Enter these settings:
+
+   | Setting                | Value           |
+   | ---------------------- | --------------- |
+   | Production branch      | `main`          |
+   | Build command          | `npm run build` |
+   | Build output directory | `dist`          |
+
+4. Under **Environment variables**, add the same two values as in your `.env` file:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+   Both are public by design. Never add the secret / `service_role` key.
+
+5. Choose **Save and Deploy**. The app gets an address such as `https://your-project.pages.dev`.
+
+The variables are built into the app. If you change them later (**Settings → Variables and Secrets**),
+start a new deployment as well.
+
+## 3. Tell Supabase about the new address
+
+In the Supabase dashboard, under **Authentication → URL Configuration**:
+
+- **Site URL:** `https://your-project.pages.dev`
+- **Redirect URLs:** add `https://your-project.pages.dev/**` and keep `http://localhost:5173/**`
+
+Without this, the links in password reset emails open the wrong address.
+
+## 4. Keep Supabase awake
+
+Supabase pauses free projects after about 7 days with little activity. The **Keep Supabase awake**
+workflow sends a few requests every day to prevent that. It calls `ping()`, which returns `true` and
+reveals nothing.
+
+1. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables**.
+2. Add two **repository variables** with the same names and values as in step 2:
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Open **Actions → Keep Supabase awake** and choose **Run workflow**. A green tick means it works.
+
+### The 60-day limit
+
+GitHub turns scheduled workflows off in public repositories after 60 days without activity in the
+repository. A successful ping doesn't count as activity.
+
+- Set yourself a reminder every 50 days to open **Actions → Keep Supabase awake**. If there is a
+  notice that the workflow is disabled, choose **Enable workflow**.
+- Uploading any change to the code also counts as activity.
+- Once clients use the app every day, they keep the project awake themselves. The ping then only
+  matters during quiet weeks.
+
+### If the project was paused anyway
+
+Supabase sends a warning email about a week before. A paused project can be restored for up to a year:
+open it in the Supabase dashboard and choose **Resume project**. The data is kept.
+
+## 5. Before inviting real clients
+
+- [ ] Set up Gmail for password reset emails
+      ([README, step 7](../README.md#7-password-reset-emails)), then try "forgot password" yourself.
+- [ ] Delete the test clients under **Authentication → Users** in Supabase. This also deletes their
+      plans and logs.
+- [ ] Send an invite to yourself with a different email address, and open it on your phone.
+- [ ] Add an exercise to that client's plan, and tick a set on the phone.
+
+## 6. Install the app on a phone
+
+Clients first open their invite link and create an account. Then:
+
+- **iPhone:** open the app in Safari, tap **Share**, then **Add to Home Screen**. The installed app may
+  ask them to log in once more.
+- **Android:** open the app in Chrome, open the **⋮** menu and choose **Add to Home screen** or
+  **Install app**.
+
+## Updating the app
+
+Every upload to `main` is put online automatically:
+
+```powershell
+git push
+```
+
+If a change adds a file to `supabase/migrations`, update the database first:
+
+```powershell
+npm run db:push
+```
+
+If something goes wrong, open the project in Cloudflare, go to **Deployments**, find the last version
+that worked and choose **Rollback to this deployment**. This doesn't undo database changes.
