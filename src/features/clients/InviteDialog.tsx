@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert } from '@/components/Alert';
+import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
+import { TextField } from '@/components/TextField';
+import { useForm } from '@/lib/useForm';
+import { validators } from '@/lib/validation';
+import type { Invite } from '@/types/models';
+import { useCreateInvite } from './api';
+import { ShareInvite } from './ShareInvite';
+
+interface InviteDialogProps {
+  /** Pass an existing invite to share it again. */
+  invite?: Invite;
+  onClose: () => void;
+}
+
+export function InviteDialog({ invite: existing, onClose }: InviteDialogProps) {
+  const { t } = useTranslation();
+  const create = useCreateInvite();
+  const [invite, setInvite] = useState(existing);
+  const form = useForm({
+    fields: { client_name: validators.required },
+    submit: ({ client_name }) => create.mutateAsync(client_name.trim()),
+    onSuccess: setInvite,
+  });
+
+  return (
+    <Dialog title={t('invites.title')} onClose={onClose}>
+      {invite ? (
+        <ShareInvite invite={invite} />
+      ) : (
+        <form onSubmit={form.onSubmit} noValidate className="space-y-5">
+          <TextField
+            label={t('invites.clientName')}
+            hint={t('invites.clientNameHint')}
+            maxLength={80}
+            autoComplete="off"
+            {...form.fieldProps('client_name')}
+          />
+          {form.errorMessage && <Alert>{form.errorMessage}</Alert>}
+          <Button type="submit" className="w-full" isLoading={form.isPending}>
+            {t('invites.create')}
+          </Button>
+        </form>
+      )}
+    </Dialog>
+  );
+}
