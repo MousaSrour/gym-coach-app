@@ -49,7 +49,7 @@ interface ArmAngles extends Angles {
 export type Arm = ArmTo | ArmAngles;
 
 /** A foot on a fixed point. The leg bends to fit. */
-interface LegTo {
+export interface LegTo {
   ankle: Vector3;
   knee: Vector3;
   toes: Vector3;
@@ -73,6 +73,10 @@ export interface Pose {
   curl?: number;
   /** Turns the shoulders to the person's left. */
   twist?: number;
+  /** Turns the whole body around the spine. 90 = lying on the right side when face down. */
+  roll?: number;
+  /** Lifts the shoulders towards the ears, in metres. */
+  shrug?: number;
   /** Tilts the head back, to look up. */
   look?: number;
   /** Left, then right. */
@@ -127,7 +131,7 @@ export const across = (vector: Vector3, axis: Vector3) =>
     .addScaledVector(axis, -vector.dot(axis) / axis.lengthSq())
     .normalize();
 
-function spineOf({ hips, lean, curl = 0, twist = 0 }: Pose) {
+function spineOf({ hips, lean, curl = 0, twist = 0, roll = 0 }: Pose) {
   const bent = (height: number) => ramp(height, 0.05, 0.42);
   const angle = (height: number) => degToRad(lean + curl * bent(height));
   return (height: number): Frame => {
@@ -140,7 +144,7 @@ function spineOf({ hips, lean, curl = 0, twist = 0 }: Pose) {
     }
     const a = angle(height);
     const up = new Vector3(0, Math.cos(a), Math.sin(a));
-    const turned = degToRad(twist * bent(height));
+    const turned = degToRad(roll + twist * bent(height));
     const forward = new Vector3(0, -Math.sin(a), Math.cos(a)).applyAxisAngle(up, turned);
     return { origin, side: X.clone().applyAxisAngle(up, turned), up, forward };
   };
@@ -244,6 +248,7 @@ function solveLeg(leg: Leg, frame: Frame, sign: 1 | -1): SolvedLeg {
 export function solve(pose: Pose): Skeleton {
   const spine = spineOf(pose);
   const [shoulders, hips] = [spine(BODY.shoulderHeight), spine(0)];
+  shoulders.origin.addScaledVector(shoulders.up, pose.shrug ?? 0);
   return {
     pose,
     spine,
@@ -278,6 +283,7 @@ export const mirrorPose = (pose: Pose): Pose => ({
   ...pose,
   hips: flip(pose.hips),
   twist: -(pose.twist ?? 0),
+  roll: -(pose.roll ?? 0),
   arms: [mirrorArm(pose.arms[1]), mirrorArm(pose.arms[0])],
   legs: [mirrorLeg(pose.legs[1]), mirrorLeg(pose.legs[0])],
 });

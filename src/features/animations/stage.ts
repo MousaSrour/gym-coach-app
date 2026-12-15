@@ -15,7 +15,15 @@ import {
   WebGLRenderer,
 } from 'three';
 import { Mannequin } from './mannequin';
-import { poseAt, type Camera, type Guide, type Motion, type Prop, type View } from './motion';
+import {
+  poseAt,
+  timeInRep,
+  type Camera,
+  type Guide,
+  type Motion,
+  type Prop,
+  type View,
+} from './motion';
 import { middle, solve, type Skeleton } from './skeleton';
 
 const BACKGROUND = new Color('#f2f1ef');
@@ -94,7 +102,8 @@ export class Stage {
   render(seconds: number, view: View, { turned = 0, glide = 1 } = {}): void {
     const body = solve(poseAt(this.motion, seconds));
     this.mannequin.show(body);
-    for (const { follow } of this.props) follow?.(body);
+    const time = timeInRep(this.motion, seconds);
+    for (const { follow } of this.props) follow?.(body, time);
     this.drawGuide(view.guide, body);
 
     const wanted = { ...view.camera, target: view.camera.target(body) };

@@ -1,7 +1,31 @@
 import type { Motion } from '../motion';
 import type { AnimationName } from '../names';
+import { abs } from './abs';
+import { arms } from './arms';
+import { back } from './back';
+import { cardio } from './cardio';
+import { chest } from './chest';
 import { core } from './core';
+import { fullBody } from './fullBody';
+import { glutes } from './glutes';
+import { legMachines } from './legMachines';
 import { legs } from './legs';
+import { shoulders } from './shoulders';
+import { squats } from './squats';
 import { upper } from './upper';
 
-export const MOTIONS: Record<AnimationName, Motion> = { ...legs, ...upper, ...core };
+export const MOTIONS: Record<AnimationName, Motion> = {
+  ...legs,
+  ...upper,
+  ...core,
+  ...chest,
+  ...back,
+  ...shoulders,
+  ...arms,
+  ...squats,
+  ...legMachines,
+  ...glutes,
+  ...abs,
+  ...fullBody,
+  ...cardio,
+};

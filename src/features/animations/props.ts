@@ -118,36 +118,161 @@ export function bench({ from, to, height = 0.43 }: { from: number; to: number; h
   return { object } satisfies Prop;
 }
 
+const MATERIALS = {
+  steel,
+  frame,
+  padding,
+  rubber,
+  band: () => new MeshStandardMaterial({ color: '#0f766e', roughness: 0.6 }),
+};
+
+/** Round parts between points that move: bands, machine arms, foam rollers and pedals. */
+export function rods(
+  kind: keyof typeof MATERIALS,
+  radius: number,
+  ends: (body: Skeleton, time: number) => [from: Vector3, to: Vector3][],
+): Prop {
+  const object = new Group();
+  const material = MATERIALS[kind]();
+  const parts: Mesh[] = [];
+  return {
+    object,
+    follow: (body, time) =>
+      ends(body, time).forEach(([from, to], i) => {
+        if (!parts[i]) object.add((parts[i] = rod(from, to, radius, material)));
+        stretch(parts[i], from, to);
+      }),
+  };
+}
+
+/** Moves a fixed prop, such as a cushion, along with the body. */
+export const moving = (prop: Prop, at: (body: Skeleton, time: number) => Vector3): Prop => ({
+  object: prop.object,
+  follow: (body, time) => void prop.object.position.copy(at(body, time)),
+});
+
+/** A single upright dumbbell that both hands hold. */
+export function uprightDumbbell(): Prop {
+  const object = new Group();
+  object.add(rod(new Vector3(0, -0.1, 0), new Vector3(0, 0.1, 0), 0.016, steel()));
+  for (const side of [1, -1]) {
+    const weight = disc(0.065, 0.075, 0);
+    weight.rotation.z = 0;
+    weight.position.y = side * 0.1;
+    object.add(weight);
+  }
+  return { object, follow: (body) => void object.position.copy(betweenHands(body)) };
+}
+
+/** A seat on one leg, for a person whose hips are at `hips`. */
+export function seat({ y, z }: Vector3): Prop[] {
+  const top = y - 0.155;
+  return [
+    box({ size: [0.36, 0.08, 0.42], at: [0, top, z + 0.04] }),
+    box({ size: [0.08, top, 0.28], at: [0, top / 2, z - 0.02], kind: 'frame' }),
+    box({ size: [0.44, 0.04, 0.06], at: [0, 0.02, z - 0.2], kind: 'frame' }),
+    box({ size: [0.44, 0.04, 0.06], at: [0, 0.02, z + 0.18], kind: 'frame' }),
+  ];
+}
+
+/** A cushion behind the back of a person with the given hips and lean. */
+export function backrest({ y, z }: Vector3, lean: number, length = 0.74): Prop {
+  const a = (lean * Math.PI) / 180;
+  const [along, behind] = [0.34, 0.175];
+  return box({
+    size: [0.29, length, 0.07],
+    at: [
+      0,
+      y + along * Math.cos(a) + behind * Math.sin(a),
+      z + along * Math.sin(a) - behind * Math.cos(a),
+    ],
+    tilt: lean,
+  });
+}
+
+/** A bench that stands across, to lean or step on. `front` is its edge towards +z. */
+export const crossBench = (front: number, top = 0.43): Prop[] => [
+  box({ size: [1.1, 0.09, 0.32], at: [0, top - 0.045, front - 0.16] }),
+  ...[1, -1].map((side) =>
+    box({
+      size: [0.06, top - 0.08, 0.26],
+      at: [side * 0.42, (top - 0.08) / 2, front - 0.16],
+      kind: 'frame',
+    }),
+  ),
+];
+
+/** Stripes on the floor that pass by under somebody who walks on the spot. */
+export function floorMarks(
+  spacing: number,
+  /** How far the floor has moved, at a moment of the repetition from 0 to 1. */
+  offset: (time: number) => number,
+  { axis = 'z', width = 0.9, height = 0.004, reach = 1 }: FloorMarks = {},
+): Prop {
+  const object = new Group();
+  const count = Math.floor((2 * reach) / spacing) + 1;
+  const marks = Array.from({ length: count }, () => {
+    const size: BoxOptions['size'] = axis === 'z' ? [width, 0.006, 0.025] : [0.025, 0.006, width];
+    const mark = box({ size, at: [0, height, 0], kind: 'frame' }).object;
+    object.add(mark);
+    return mark;
+  });
+  return {
+    object,
+    follow: (_, time) =>
+      marks.forEach((mark, i) => {
+        const length = count * spacing;
+        const place = offset(time) + i * spacing + length * 10.5;
+        mark.position[axis] = (((place % length) + length) % length) - length / 2;
+      }),
+  };
+}
+interface FloorMarks {
+  axis?: 'x' | 'z';
+  width?: number;
+  height?: number;
+  /** How far the marks go from the middle. */
+  reach?: number;
+}
+
 interface CableOptions {
   /** Where the cable leaves the machine. */
   from: Vector3;
-  /** Half the width of the bar the hands hold. */
+  /** Half the width of the bar the hands hold. 0 leaves it out. */
   handle?: number;
+  /** What the cable pulls on, when it isn't the middle between the hands. */
+  to?: (body: Skeleton) => Vector3;
   /** Where the post stands on the z axis, so that it is not in the way of the person. */
   post?: number;
 }
 
 /** A cable machine with a straight handle that follows the hands. */
-export function cable({ from, handle = 0.2, post = from.z + 0.12 }: CableOptions): Prop {
+export function cable({
+  from,
+  handle = 0.2,
+  to = betweenHands,
+  post = from.z + 0.12,
+}: CableOptions): Prop {
   const object = new Group();
   const line = rod(from, from.clone().add(UP), 0.005, rubber());
   const bar = rod(new Vector3(-handle, 0, 0), new Vector3(handle, 0, 0), 0.013, steel());
-  object.add(line, bar);
+  object.add(line);
+  if (handle > 0) object.add(bar);
   const wheel = disc(0.045, 0.025, 0);
   wheel.position.copy(from);
   object.add(wheel);
   const top = Math.max(2.05, from.y + 0.08);
   object.add(
-    box({ size: [0.1, top, 0.08], at: [0, top / 2, post], kind: 'frame' }).object,
-    box({ size: [0.5, 0.04, 0.4], at: [0, 0.02, post], kind: 'frame' }).object,
-    rod(from.clone().setY(from.y + 0.05), new Vector3(0, from.y + 0.05, post), 0.022, frame()),
+    box({ size: [0.1, top, 0.08], at: [from.x, top / 2, post], kind: 'frame' }).object,
+    box({ size: [0.5, 0.04, 0.4], at: [from.x, 0.02, post], kind: 'frame' }).object,
+    rod(from.clone().setY(from.y + 0.05), new Vector3(from.x, from.y + 0.05, post), 0.022, frame()),
   );
   return {
     object,
     follow: (body) => {
-      const hands = betweenHands(body);
-      bar.position.copy(hands);
-      stretch(line, from, hands);
+      const end = to(body);
+      bar.position.copy(end);
+      stretch(line, from, end);
     },
   };
 }
@@ -163,9 +288,9 @@ export function pullUpBar({ height, z = 0 }: { height: number; z?: number }): Pr
 }
 
 /** A ball, such as a stability ball (radius 0.32) or a medicine ball (0.13). */
-export function ball(radius: number, at: (body: Skeleton) => Vector3): Prop {
+export function ball(radius: number, at: (body: Skeleton, time: number) => Vector3): Prop {
   const object = solid(new SphereGeometry(radius, 48, 32), padding());
-  return { object, follow: (body) => void object.position.copy(at(body)) };
+  return { object, follow: (body, time) => void object.position.copy(at(body, time)) };
 }
 
 /** A thin exercise mat along the z axis. */

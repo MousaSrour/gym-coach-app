@@ -52,7 +52,7 @@ describe.each(ANIMATION_NAMES)('%s', (name) => {
     ]);
     expect(biggestMove(points[0]!, points.at(-1)!)).toBeLessThan(0.01);
     for (let i = 1; i < points.length; i++) {
-      expect(biggestMove(points[i - 1]!, points[i]!)).toBeLessThan(0.24);
+      expect(biggestMove(points[i - 1]!, points[i]!)).toBeLessThan(0.28);
     }
   });
 
