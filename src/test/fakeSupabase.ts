@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import type { InviteInfo } from '@/features/auth/api';
 import type { Profile } from '@/types/models';
 
+type Row = Record<string, unknown>;
 type Listener = (event: AuthChangeEvent, session: Session | null) => void;
 
 /** What the fake backend currently holds. Tests change this directly. */
@@ -10,6 +11,8 @@ export const backend = {
   session: null as Session | null,
   profile: null as Profile | null,
   invite: null as InviteInfo | null,
+  /** Rows per table. Filters work; embedded rows must already be in place. */
+  tables: {} as Record<string, Row[]>,
 };
 
 const listeners = new Set<Listener>();
@@ -20,25 +23,66 @@ export function signIn(profile: Profile): void {
   listeners.forEach((listener) => listener('SIGNED_IN', backend.session));
 }
 
-/** A query builder that accepts any filters and then returns `result`. */
-const query = (result: (isSingle: boolean) => unknown) => {
+/** Supports the filters the app uses, on the rows in `backend.tables`. */
+const query = (table: string) => {
+  const filters: ((row: Row) => boolean)[] = [];
   let isSingle = false;
+  let isDelete = false;
+  const where = (filter: (row: Row) => boolean) => {
+    filters.push(filter);
+    return builder;
+  };
   const builder = {
     select: () => builder,
     update: () => builder,
-    eq: () => builder,
+    delete: () => {
+      isDelete = true;
+      return builder;
+    },
+    eq: (column: string, value: unknown) => where((row) => row[column] === value),
+    gte: (column: string, value: string) => where((row) => String(row[column]) >= value),
+    lte: (column: string, value: string) => where((row) => String(row[column]) <= value),
     is: () => builder,
     order: () => builder,
     single: () => {
       isSingle = true;
       return builder;
     },
-    throwOnError: () => Promise.resolve().then(() => result(isSingle)),
+    throwOnError: async () => {
+      await Promise.resolve();
+      if (table === 'profiles' && isSingle) {
+        if (!backend.profile) throw new Error('no profile');
+        return { data: backend.profile };
+      }
+      const rows = backend.tables[table] ?? [];
+      const matches = (row: Row) => filters.every((filter) => filter(row));
+      if (isDelete) backend.tables[table] = rows.filter((row) => !matches(row));
+      return { data: rows.filter(matches) };
+    },
   };
   return builder;
 };
 
-/** Covers only the calls the auth screens make. */
+/** Stores a set like the database function does. */
+function logSet(args: Record<string, unknown>) {
+  const key = {
+    client_id: backend.profile?.id,
+    plan_exercise_id: args.p_plan_exercise_id,
+    performed_on: args.p_performed_on,
+    set_number: args.p_set_number,
+  };
+  const others = (backend.tables.workout_logs ?? []).filter((row) =>
+    Object.entries(key).some(([column, value]) => row[column] !== value),
+  );
+  const result = {
+    reps_done: args.p_reps_done ?? null,
+    duration_done: args.p_duration_done ?? null,
+    weight_done: args.p_weight_done ?? null,
+  };
+  backend.tables.workout_logs = [...others, { ...key, ...result }];
+}
+
+/** Covers only the calls the tested screens make. */
 export const supabase = {
   auth: {
     onAuthStateChange: (listener: Listener) => {
@@ -56,19 +100,18 @@ export const supabase = {
       return Promise.resolve({ error: null });
     }),
   },
-  from: vi.fn((table: string) =>
-    query((isSingle) => {
-      // Lists (clients, invites…) are empty; only the own profile exists.
-      if (table !== 'profiles' || !isSingle) return { data: [] };
-      if (!backend.profile) throw new Error('no profile');
-      return { data: backend.profile };
-    }),
-  ),
-  rpc: vi.fn(() => query(() => ({ data: backend.invite ? [backend.invite] : [] }))),
+  from: vi.fn(query),
+  rpc: vi.fn((name: string, args: Record<string, unknown> = {}) => ({
+    throwOnError: async () => {
+      await Promise.resolve();
+      if (name === 'log_set') logSet(args);
+      return { data: name === 'check_invite' && backend.invite ? [backend.invite] : [] };
+    },
+  })),
 };
 
 export function resetBackend(): void {
-  Object.assign(backend, { session: null, profile: null, invite: null });
+  Object.assign(backend, { session: null, profile: null, invite: null, tables: {} });
   listeners.clear();
   vi.clearAllMocks();
 }

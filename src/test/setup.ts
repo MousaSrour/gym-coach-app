@@ -10,6 +10,9 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+// jsdom has no layout, so it cannot scroll.
+window.scrollTo = () => undefined;
+
 // jsdom has no modal dialogs yet; this is enough to open and close them.
 if (!('showModal' in HTMLDialogElement.prototype)) {
   Object.assign(HTMLDialogElement.prototype, {

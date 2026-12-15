@@ -1,13 +1,10 @@
 import { AuthApiError } from '@supabase/supabase-js';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { routes } from '@/app/routes';
 import { backend, resetBackend, signIn, supabase } from '@/test/fakeSupabase';
+import { renderApp } from '@/test/renderApp';
 import type { Profile } from '@/types/models';
-import { AuthProvider } from './AuthProvider';
 
 vi.mock('@/lib/supabase', () => import('@/test/fakeSupabase'));
 
@@ -27,19 +24,6 @@ const coach: Profile = {
   full_name: 'Dana',
   coach_id: null,
 };
-
-function renderApp(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </QueryClientProvider>,
-  );
-  return { router, user: userEvent.setup() };
-}
 
 beforeEach(resetBackend);
 

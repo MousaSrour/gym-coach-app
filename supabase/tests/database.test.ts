@@ -253,6 +253,22 @@ describe('workout logs', () => {
     await expect(logSet(clientA2, todayPlanExercise, await day(0), 1)).rejects.toThrow(DENIED);
   });
 
+  it('can be ticked without numbers and unticked again', async () => {
+    const date = await day(0);
+    const ticked = () =>
+      db.as(
+        clientA,
+        `select reps_done, weight_done from workout_logs where performed_on = $1 and set_number = 4`,
+        [date],
+      );
+    await db.as(clientA, `select log_set($1, $2, 4::smallint)`, [todayPlanExercise, date]);
+    expect(await ticked()).toEqual([{ reps_done: null, weight_done: null }]);
+    await db.as(clientA2, `delete from workout_logs where set_number = 4`);
+    expect(await ticked()).toHaveLength(1);
+    await db.as(clientA, `delete from workout_logs where set_number = 4`);
+    expect(await ticked()).toEqual([]);
+  });
+
   it('is visible to the own coach only, who cannot change it', async () => {
     expect((await db.as(coachA, `select id from workout_logs`)).length).toBeGreaterThan(0);
     expect(await db.as(coachB, `select id from workout_logs`)).toEqual([]);

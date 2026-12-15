@@ -21,7 +21,7 @@ it('asks before replacing a day that already has exercises', async () => {
   supabase.rpc.mockReturnValueOnce({
     throwOnError: () =>
       Promise.reject(Object.assign(new Error('target_not_empty'), { code: 'P0001' })),
-  } as never);
+  });
 
   await user.selectOptions(screen.getByLabelText('Client'), 'Noa');
   await user.click(screen.getByRole('button', { name: 'Copy' }));
