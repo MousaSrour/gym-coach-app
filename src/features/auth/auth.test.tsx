@@ -52,8 +52,8 @@ describe('role-based routing', () => {
 
   it.each([
     { profile: client, from: '/coach', to: '/', greeting: 'Hello, Mousa' },
-    { profile: coach, from: '/', to: '/coach', greeting: 'Hello, Dana' },
-    { profile: coach, from: '/login', to: '/coach', greeting: 'Hello, Dana' },
+    { profile: coach, from: '/', to: '/coach/clients', greeting: 'No clients yet' },
+    { profile: coach, from: '/login', to: '/coach/clients', greeting: 'No clients yet' },
   ])('sends a $profile.role from $from to $to', async ({ profile, from, to, greeting }) => {
     signIn(profile);
     const { router } = renderApp(from);

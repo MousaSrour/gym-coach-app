@@ -1,0 +1,140 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import type { Exercise, PlanDay, PlanExercise } from '@/types/models';
+import type { Prescription } from './prescription';
+
+export interface PlanItem extends PlanExercise {
+  exercise: Pick<Exercise, 'id' | 'name_he' | 'name_en' | 'muscle_group' | 'video_url'>;
+}
+
+export interface PlanDayWithItems extends PlanDay {
+  items: PlanItem[];
+}
+
+async function fetchPlan(clientId: string): Promise<PlanDayWithItems[]> {
+  const { data } = await supabase
+    .from('plan_days')
+    .select(
+      `*, items:plan_exercises(
+        *, exercise:exercises!plan_exercises_exercise_id_fkey(
+          id, name_he, name_en, muscle_group, video_url
+        )
+      )`,
+    )
+    .eq('client_id', clientId)
+    .order('day_of_week')
+    .order('position', { referencedTable: 'items' })
+    .throwOnError();
+  return data;
+}
+
+export const usePlan = (clientId: string) =>
+  useQuery({ queryKey: ['plan', clientId], queryFn: () => fetchPlan(clientId) });
+
+/** Every change reloads the plan from the server, also after a failure. */
+function usePlanMutation<Input, Result>(
+  clientId: string,
+  mutationFn: (input: Input) => Promise<Result>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['plan', clientId] }),
+  });
+}
+
+async function createDay(
+  clientId: string,
+  dayOfWeek: number,
+  details: Partial<Pick<PlanDay, 'title' | 'notes'>> = {},
+): Promise<string> {
+  const { data } = await supabase
+    .from('plan_days')
+    .insert({ client_id: clientId, day_of_week: dayOfWeek, ...details })
+    .select('id')
+    .single()
+    .throwOnError();
+  return data.id;
+}
+
+interface DayRef {
+  clientId: string;
+  dayOfWeek: number;
+  /** Undefined until something is saved for this weekday. */
+  day: PlanDayWithItems | undefined;
+}
+
+export function useSaveDay({ clientId, dayOfWeek, day }: DayRef) {
+  return usePlanMutation(clientId, async (details: Pick<PlanDay, 'title' | 'notes'>) => {
+    if (day) await supabase.from('plan_days').update(details).eq('id', day.id).throwOnError();
+    else await createDay(clientId, dayOfWeek, details);
+  });
+}
+
+export function useClearDay(clientId: string) {
+  return usePlanMutation(clientId, async (dayId: string) => {
+    await supabase.from('plan_days').delete().eq('id', dayId).throwOnError();
+  });
+}
+
+export function useAddItem({ clientId, dayOfWeek, day }: DayRef) {
+  return usePlanMutation(
+    clientId,
+    async ({ exerciseId, ...prescription }: Prescription & { exerciseId: string }) => {
+      const planDayId = day?.id ?? (await createDay(clientId, dayOfWeek));
+      const position = Math.max(-1, ...(day?.items ?? []).map((item) => item.position)) + 1;
+      await supabase
+        .from('plan_exercises')
+        .insert({ ...prescription, plan_day_id: planDayId, exercise_id: exerciseId, position })
+        .throwOnError();
+    },
+  );
+}
+
+export function useUpdateItem(clientId: string) {
+  return usePlanMutation(
+    clientId,
+    async ({ id, ...prescription }: Prescription & { id: string }) => {
+      await supabase.from('plan_exercises').update(prescription).eq('id', id).throwOnError();
+    },
+  );
+}
+
+export function useRemoveItem(clientId: string) {
+  return usePlanMutation(clientId, async (id: string) => {
+    await supabase.from('plan_exercises').delete().eq('id', id).throwOnError();
+  });
+}
+
+export function useReorderItems(clientId: string) {
+  return usePlanMutation(clientId, async ({ dayId, ids }: { dayId: string; ids: string[] }) => {
+    await supabase
+      .rpc('reorder_plan_exercises', { p_plan_day_id: dayId, p_ids: ids })
+      .throwOnError();
+  });
+}
+
+export interface CopyTarget {
+  clientId: string;
+  dayOfWeek: number;
+  /** Overwrite the target day when it already has exercises. */
+  replace: boolean;
+}
+
+export function useCopyDay(sourceDayId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ clientId, dayOfWeek, replace }: CopyTarget) => {
+      await supabase
+        .rpc('copy_plan_day', {
+          p_source_day_id: sourceDayId,
+          p_target_client_id: clientId,
+          p_target_day_of_week: dayOfWeek,
+          p_replace: replace,
+        })
+        .throwOnError();
+    },
+    onSuccess: (_result, { clientId }) =>
+      queryClient.invalidateQueries({ queryKey: ['plan', clientId] }),
+  });
+}

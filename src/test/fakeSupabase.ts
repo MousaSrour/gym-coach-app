@@ -20,13 +20,20 @@ export function signIn(profile: Profile): void {
   listeners.forEach((listener) => listener('SIGNED_IN', backend.session));
 }
 
-const query = (result: () => unknown) => {
+/** A query builder that accepts any filters and then returns `result`. */
+const query = (result: (isSingle: boolean) => unknown) => {
+  let isSingle = false;
   const builder = {
     select: () => builder,
     update: () => builder,
     eq: () => builder,
-    single: () => builder,
-    throwOnError: () => Promise.resolve().then(result),
+    is: () => builder,
+    order: () => builder,
+    single: () => {
+      isSingle = true;
+      return builder;
+    },
+    throwOnError: () => Promise.resolve().then(() => result(isSingle)),
   };
   return builder;
 };
@@ -49,8 +56,10 @@ export const supabase = {
       return Promise.resolve({ error: null });
     }),
   },
-  from: vi.fn(() =>
-    query(() => {
+  from: vi.fn((table: string) =>
+    query((isSingle) => {
+      // Lists (clients, invites…) are empty; only the own profile exists.
+      if (table !== 'profiles' || !isSingle) return { data: [] };
       if (!backend.profile) throw new Error('no profile');
       return { data: backend.profile };
     }),

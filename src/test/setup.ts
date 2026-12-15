@@ -9,3 +9,15 @@ beforeEach(async () => {
 });
 
 afterEach(cleanup);
+
+// jsdom has no modal dialogs yet; this is enough to open and close them.
+if (!('showModal' in HTMLDialogElement.prototype)) {
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    close(this: HTMLDialogElement) {
+      this.open = false;
+    },
+  });
+}
