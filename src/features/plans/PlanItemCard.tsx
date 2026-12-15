@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/IconButton';
 import { ExerciseSummary } from '@/features/exercises/ExerciseSummary';
 import type { PlanItem } from './api';
-import { describePrescription } from './prescription';
+import { PrescriptionTags } from './PrescriptionTags';
 
 interface PlanItemCardProps {
   item: PlanItem;
@@ -28,21 +28,7 @@ export function PlanItemCard({
   return (
     <li className="rounded-xl border border-stone-200 bg-white p-3">
       <ExerciseSummary exercise={item.exercise} />
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {describePrescription(t, item).map((part) => (
-          <li
-            key={part}
-            className="rounded-lg bg-brand-50 px-2.5 py-1 text-sm font-medium text-brand-800"
-          >
-            {part}
-          </li>
-        ))}
-      </ul>
-      {item.notes && (
-        <p dir="auto" className="mt-2 text-sm whitespace-pre-line text-stone-600">
-          {item.notes}
-        </p>
-      )}
+      <PrescriptionTags prescription={item} />
       <div className="mt-2 flex items-center gap-1 border-t border-stone-100 pt-2">
         <IconButton
           icon="up"

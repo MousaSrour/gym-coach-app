@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -10,7 +10,7 @@ import type { Language } from '@/i18n/languages';
 
 export interface NavItem {
   to: string;
-  label: 'nav.clients' | 'nav.exercises';
+  label: 'nav.clients' | 'nav.exercises' | 'nav.today' | 'nav.week';
   icon: IconName;
 }
 
@@ -40,6 +40,7 @@ export function AppLayout({ nav = [] }: { nav?: NavItem[] }) {
       >
         <Outlet />
       </main>
+      <ScrollRestoration />
     </div>
   );
 }
@@ -56,6 +57,7 @@ function MainNav({ items }: { items: NavItem[] }) {
         <NavLink
           key={to}
           to={to}
+          end={to === '/'}
           className="flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-medium text-stone-600 -outline-offset-2 outline-brand-700 focus-visible:outline-2 aria-[current=page]:text-brand-700 md:min-h-11 md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-base md:hover:bg-stone-100"
         >
           <Icon name={icon} />

@@ -74,13 +74,36 @@
     "repsRange": "Must be higher than the first number"
   },
   "client": {
-    "homeTitle": "Hello, {{name}}",
-    "homeBody": "Today's workout will appear here."
+    "greeting": "Hello, {{name}}",
+    "goToToday": "Go to today's workout",
+    "restTitle": "Rest day",
+    "restBody": "Nothing is planned for this day.",
+    "progress": "{{done}} of {{total}} sets done",
+    "progressShort": "{{done}} of {{total}}",
+    "allDone": "All sets done!",
+    "futureDay": "You can tick sets here once this day arrives.",
+    "oldDay": "Sets can be changed up to 7 days back.",
+    "thisWeek": "This week",
+    "lastWeek": "Last week",
+    "setsOf": "Sets of {{name}}",
+    "setNumber": "Set {{number}}",
+    "markDone": "{{set}} done",
+    "setsHint": "Tick each set when you finish it. The numbers are optional.",
+    "secondsDone": "Seconds",
+    "weightDone": "Weight (kg)",
+    "untickTitle": "Untick set {{number}}?",
+    "untickBody": "The numbers you entered for it will be deleted.",
+    "watchVideo": "Watch the video",
+    "next": "Next:",
+    "unavailableTitle": "This workout is not available",
+    "unavailableBody": "It may be too old, or your coach may have changed the plan."
   },
   "nav": {
     "label": "Main menu",
     "clients": "Clients",
-    "exercises": "Exercises"
+    "exercises": "Exercises",
+    "today": "Today",
+    "week": "My week"
   },
   "muscleGroups": {
     "chest": "Chest",
@@ -130,7 +153,9 @@
     "pauseTitle": "Pause access for {{name}}?",
     "pauseBody": "They won't be able to see their plan or log workouts. The plan and history are kept.",
     "resumeTitle": "Restore access for {{name}}?",
-    "resumeBody": "They'll be able to see their plan and log workouts again."
+    "resumeBody": "They'll be able to see their plan and log workouts again.",
+    "planTab": "Plan",
+    "historyTab": "Completed workouts"
   },
   "invites": {
     "title": "Invite a client",
@@ -201,5 +226,14 @@
     "copyAction": "Copy",
     "copyNotEmpty": "That day already has exercises. Copying will replace them.",
     "copyReplace": "Replace"
+  },
+  "history": {
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "weekRange": "{{from}} to {{to}}",
+    "emptyTitle": "No completed sets this week",
+    "emptyBody": "Sets appear here as soon as the client ticks them.",
+    "planned": "Planned:",
+    "noDetails": "Done, no numbers entered"
   }
 }

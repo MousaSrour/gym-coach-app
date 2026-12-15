@@ -4,7 +4,10 @@ import type { Exercise, PlanDay, PlanExercise } from '@/types/models';
 import type { Prescription } from './prescription';
 
 export interface PlanItem extends PlanExercise {
-  exercise: Pick<Exercise, 'id' | 'name_he' | 'name_en' | 'muscle_group' | 'video_url'>;
+  exercise: Pick<
+    Exercise,
+    'id' | 'name_he' | 'name_en' | 'muscle_group' | 'video_url' | 'description'
+  >;
 }
 
 export interface PlanDayWithItems extends PlanDay {
@@ -17,7 +20,7 @@ async function fetchPlan(clientId: string): Promise<PlanDayWithItems[]> {
     .select(
       `*, items:plan_exercises(
         *, exercise:exercises!plan_exercises_exercise_id_fkey(
-          id, name_he, name_en, muscle_group, video_url
+          id, name_he, name_en, muscle_group, video_url, description
         )
       )`,
     )

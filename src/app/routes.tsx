@@ -5,12 +5,22 @@ import { RequireRole, SignedOutOnly } from '@/features/auth/guards';
 import { JoinPage } from '@/features/auth/JoinPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
+import { DayPage } from '@/features/client/DayPage';
+import { ExercisePage } from '@/features/client/ExercisePage';
 import { TodayPage } from '@/features/client/TodayPage';
+import { WeekPage } from '@/features/client/WeekPage';
+import { ClientLayout } from '@/features/clients/ClientLayout';
 import { ClientsPage } from '@/features/clients/ClientsPage';
 import { ExercisesPage } from '@/features/exercises/ExercisesPage';
+import { HistoryPage } from '@/features/logs/HistoryPage';
 import { PlanPage } from '@/features/plans/PlanPage';
 import { AppLayout, type NavItem } from './AppLayout';
 import { CrashPage, NotFoundPage } from './errorPages';
+
+const CLIENT_NAV: NavItem[] = [
+  { to: '/', label: 'nav.today', icon: 'clock' },
+  { to: '/week', label: 'nav.week', icon: 'calendar' },
+];
 
 const COACH_NAV: NavItem[] = [
   { to: '/coach/clients', label: 'nav.clients', icon: 'people' },
@@ -37,7 +47,17 @@ export const routes: RouteObject[] = [
       },
       {
         element: <RequireRole role="client" />,
-        children: [{ element: <AppLayout />, children: [{ index: true, element: <TodayPage /> }] }],
+        children: [
+          {
+            element: <AppLayout nav={CLIENT_NAV} />,
+            children: [
+              { index: true, element: <TodayPage /> },
+              { path: 'week', element: <WeekPage /> },
+              { path: 'day/:date', element: <DayPage /> },
+              { path: 'day/:date/exercise/:itemId', element: <ExercisePage /> },
+            ],
+          },
+        ],
       },
       {
         path: 'coach',
@@ -48,7 +68,14 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <Navigate to="clients" replace /> },
               { path: 'clients', element: <ClientsPage /> },
-              { path: 'clients/:clientId', element: <PlanPage /> },
+              {
+                path: 'clients/:clientId',
+                element: <ClientLayout />,
+                children: [
+                  { index: true, element: <PlanPage /> },
+                  { path: 'history', element: <HistoryPage /> },
+                ],
+              },
               { path: 'exercises', element: <ExercisesPage /> },
             ],
           },

@@ -74,13 +74,36 @@
     "repsRange": "המספר צריך להיות גבוה מהמספר הראשון"
   },
   "client": {
-    "homeTitle": "שלום, {{name}}",
-    "homeBody": "כאן יופיע האימון של היום."
+    "greeting": "שלום, {{name}}",
+    "goToToday": "לאימון של היום",
+    "restTitle": "יום מנוחה",
+    "restBody": "לא תוכנן אימון ליום הזה.",
+    "progress": "{{done}} מתוך {{total}} סטים בוצעו",
+    "progressShort": "{{done}} מתוך {{total}}",
+    "allDone": "כל הסטים בוצעו!",
+    "futureDay": "אפשר יהיה לסמן סטים כשהיום הזה יגיע.",
+    "oldDay": "אפשר לשנות סטים עד 7 ימים אחורה.",
+    "thisWeek": "השבוע",
+    "lastWeek": "השבוע שעבר",
+    "setsOf": "הסטים של {{name}}",
+    "setNumber": "סט {{number}}",
+    "markDone": "{{set}} בוצע",
+    "setsHint": "מסמנים כל סט בסיומו. המספרים הם לא חובה.",
+    "secondsDone": "שניות",
+    "weightDone": "משקל (ק״ג)",
+    "untickTitle": "לבטל את הסימון של סט {{number}}?",
+    "untickBody": "המספרים שהוזנו עבורו יימחקו.",
+    "watchVideo": "לצפייה בסרטון",
+    "next": "הבא:",
+    "unavailableTitle": "האימון הזה לא זמין",
+    "unavailableBody": "ייתכן שהוא ישן מדי או שהמאמן שינה את התוכנית."
   },
   "nav": {
     "label": "תפריט ראשי",
     "clients": "מתאמנים",
-    "exercises": "תרגילים"
+    "exercises": "תרגילים",
+    "today": "היום",
+    "week": "השבוע שלי"
   },
   "muscleGroups": {
     "chest": "חזה",
@@ -130,7 +153,9 @@
     "pauseTitle": "להשהות את הגישה של {{name}}?",
     "pauseBody": "לא תהיה גישה לתוכנית ולרישום אימונים. התוכנית וההיסטוריה נשמרות.",
     "resumeTitle": "להחזיר את הגישה של {{name}}?",
-    "resumeBody": "הגישה לתוכנית ולרישום אימונים תחזור."
+    "resumeBody": "הגישה לתוכנית ולרישום אימונים תחזור.",
+    "planTab": "תוכנית",
+    "historyTab": "אימונים שבוצעו"
   },
   "invites": {
     "title": "הזמנת מתאמן",
@@ -204,5 +229,14 @@
     "copyAction": "העתקה",
     "copyNotEmpty": "ביום הזה כבר יש תרגילים. ההעתקה תחליף אותם.",
     "copyReplace": "החלפה"
+  },
+  "history": {
+    "previousWeek": "השבוע הקודם",
+    "nextWeek": "השבוע הבא",
+    "weekRange": "{{from}} עד {{to}}",
+    "emptyTitle": "אין סטים שבוצעו בשבוע הזה",
+    "emptyBody": "סטים יופיעו כאן ברגע שהם מסומנים.",
+    "planned": "תוכנן:",
+    "noDetails": "בוצע, ללא פירוט"
   }
 }

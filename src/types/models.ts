@@ -9,3 +9,4 @@ export type Exercise = Tables['exercises']['Row'];
 export type Invite = Tables['invites']['Row'];
 export type PlanDay = Tables['plan_days']['Row'];
 export type PlanExercise = Tables['plan_exercises']['Row'];
+export type WorkoutLog = Tables['workout_logs']['Row'];
