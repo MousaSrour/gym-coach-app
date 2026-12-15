@@ -23,9 +23,14 @@ The interface is in Hebrew (right to left) and English. Everything runs on free 
 **Clients**
 
 - See today's workout right after logging in, or any day of this week and last week
-- Watch the exercise video and read how it is done
+- Watch the exercise video, read how it is done and see which coach added it
 - Tick each set, with the real reps, time and weight if they want; up to 7 days back
 - Install the app on the phone's home screen
+
+**Admin**
+
+- Overview of the gym: who trained in the last 7 days, who didn't and who is waiting for a plan
+- Invite coaches, pause anyone's access, and move a client with plan and history to another coach
 
 **Coach**
 
@@ -47,7 +52,7 @@ each user may see or change.
 
 ```mermaid
 flowchart LR
-  user["Coach or client<br/>(phone or desktop)"] --> app["React app"]
+  user["Admin, coach or client<br/>(phone or desktop)"] --> app["React app"]
   pages["Cloudflare Pages"] -- "serves the files" --> app
   app -- "log in" --> auth["Supabase Auth"]
   app -- "read and write" --> api["Supabase API"]
@@ -64,17 +69,18 @@ flowchart LR
 ```mermaid
 erDiagram
   PROFILES ||--o{ PROFILES : "coaches"
-  PROFILES ||--o{ INVITES : "coach creates"
+  PROFILES ||--o{ INVITES : "coach or admin creates"
   PROFILES ||--o{ EXERCISES : "coach owns"
   PROFILES ||--o{ PLAN_DAYS : "client follows"
   PLAN_DAYS ||--o{ PLAN_EXERCISES : "contains"
+  PROFILES ||--o{ PLAN_EXERCISES : "coach added"
   EXERCISES ||--o{ PLAN_EXERCISES : "used in"
   PROFILES ||--o{ WORKOUT_LOGS : "client logs"
   PLAN_EXERCISES |o--o{ WORKOUT_LOGS : "completed as"
 
   PROFILES {
     uuid id PK
-    enum role "coach or client"
+    enum role "admin, coach or client"
     text full_name
     uuid coach_id FK
     boolean is_active
@@ -121,8 +127,11 @@ All rules are enforced by the database, not only by the screens:
 
 - Every table has Row Level Security. A coach reaches only their own clients, exercises and plans;
   a client reaches only their own plan and logs.
+- An admin gets names, emails and an activity summary, but not plans or logged numbers. Every admin
+  action is a database function that checks the role itself.
 - Accounts are created by a database trigger that needs a valid, unused invite. Without one, the
-  signup is cancelled.
+  signup is cancelled. The new role follows from who sent the invite: admins invite coaches and
+  coaches invite clients.
 - `supabase/tests` runs the real migrations and checks these rules as each kind of user.
 
 ## Setup
@@ -160,18 +169,19 @@ In the Supabase dashboard, under **Authentication**:
 - **URL configuration:** set the site URL to `http://localhost:5173` and add
   `http://localhost:5173/**` to the redirect URLs.
 
-### 5. Create the coach account
+### 5. Create the admin account
 
-1. In the **SQL Editor**, allow the coach's email (lower case):
+1. In the **SQL Editor**, allow the admin's email (lower case):
 
    ```sql
-   insert into private.coach_allowlist (email, full_name)
-   values ('coach@example.com', 'Coach Name');
+   insert into private.staff_allowlist (email, full_name, role)
+   values ('admin@example.com', 'Admin Name', 'admin');
    ```
 
 2. Straight afterwards, go to **Authentication → Users → Add user → Create new user** and use the
    same email. The permission is used up once the account exists.
-3. Optional: paste `supabase/seed.sql` into the SQL Editor to add 26 sample exercises in Hebrew.
+3. Log in to the app as the admin and invite the coaches under **Coaches**.
+4. Optional: paste `supabase/seed.sql` into the SQL Editor to add 26 sample exercises in Hebrew.
 
 ### 6. Connect the app
 

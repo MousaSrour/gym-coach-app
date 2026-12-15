@@ -10,8 +10,10 @@ import type { Language } from '@/i18n/languages';
 
 export interface NavItem {
   to: string;
-  label: 'nav.clients' | 'nav.exercises' | 'nav.today' | 'nav.week';
+  label: `nav.${'clients' | 'coaches' | 'exercises' | 'overview' | 'today' | 'week'}`;
   icon: IconName;
+  /** Only highlighted on this exact page, not on the pages below it. */
+  end?: boolean;
 }
 
 export function AppLayout({ nav = [] }: { nav?: NavItem[] }) {
@@ -53,11 +55,11 @@ function MainNav({ items }: { items: NavItem[] }) {
       aria-label={t('nav.label')}
       className="fixed inset-x-0 bottom-0 z-10 flex border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:static md:gap-1 md:border-0 md:pb-0"
     >
-      {items.map(({ to, label, icon }) => (
+      {items.map(({ to, label, icon, end }) => (
         <NavLink
           key={to}
           to={to}
-          end={to === '/'}
+          end={end}
           className="flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-medium text-stone-600 -outline-offset-2 outline-brand-700 focus-visible:outline-2 aria-[current=page]:text-brand-700 md:min-h-11 md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-base md:hover:bg-stone-100"
         >
           <Icon name={icon} />

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useProfile } from '@/features/auth/authContext';
 import { supabase } from '@/lib/supabase';
 import type { Invite, Profile } from '@/types/models';
 
@@ -32,6 +33,9 @@ async function createInvite(clientName: string): Promise<Invite> {
     .throwOnError();
   return data;
 }
+
+/** Admins invite coaches and coaches invite clients; the database applies the same rule. */
+export const useInvitee = () => (useProfile().role === 'admin' ? 'coach' : 'client');
 
 export const inviteUrl = (code: string) => `${window.location.origin}/join/${code}`;
 

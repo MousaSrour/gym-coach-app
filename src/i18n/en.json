@@ -54,7 +54,9 @@
     "resetExpiredTitle": "This link has expired",
     "resetExpiredBody": "Ask for a new link and open it on this device.",
     "inactiveTitle": "Your account is paused",
-    "inactiveBody": "Contact your coach to get access again."
+    "inactiveBody": "Contact your coach to get access again.",
+    "joinWelcomeCoach": "Hi {{client}}! {{coach}} invited you to join as a coach.",
+    "inactiveCoachBody": "Contact the gym manager to get access again."
   },
   "errors": {
     "required": "This field is required",
@@ -104,7 +106,9 @@
     "clients": "Clients",
     "exercises": "Exercises",
     "today": "Today",
-    "week": "My week"
+    "week": "My week",
+    "overview": "Overview",
+    "coaches": "Coaches"
   },
   "muscleGroups": {
     "chest": "Chest",
@@ -159,9 +163,15 @@
     "historyTab": "Completed workouts"
   },
   "invites": {
-    "title": "Invite a client",
-    "clientName": "Client's name",
-    "clientNameHint": "They can correct it when they sign up.",
+    "title": {
+      "client": "Invite a client",
+      "coach": "Invite a coach"
+    },
+    "name": {
+      "client": "Client's name",
+      "coach": "Coach's name"
+    },
+    "nameHint": "They can correct it when they sign up.",
     "create": "Create invite link",
     "shareBody": "Send this link to {{name}}. It works once and expires after 7 days.",
     "link": "Invite link",
@@ -169,7 +179,10 @@
     "copied": "Copied",
     "copyFailed": "Couldn't copy. Select the link and copy it yourself.",
     "whatsapp": "Send on WhatsApp",
-    "message": "Hi {{name}}! Here's your link to join my training app: {{url}}",
+    "message": {
+      "client": "Hi {{name}}! Here's your link to join my training app: {{url}}",
+      "coach": "Hi {{name}}! Here's your link to join our gym's app as a coach: {{url}}"
+    },
     "openTitle": "Waiting to join",
     "expiresOn": "Valid until {{date}}",
     "expired": "Expired",
@@ -226,7 +239,8 @@
     "copySameDay": "This is the day you're copying.",
     "copyAction": "Copy",
     "copyNotEmpty": "That day already has exercises. Copying will replace them.",
-    "copyReplace": "Replace"
+    "copyReplace": "Replace",
+    "addedBy": "Added by"
   },
   "history": {
     "previousWeek": "Previous week",
@@ -236,5 +250,41 @@
     "emptyBody": "Sets appear here as soon as the client ticks them.",
     "planned": "Planned:",
     "noDetails": "Done, no numbers entered"
+  },
+  "admin": {
+    "activeCoaches": "Active coaches",
+    "activeClients": "Active clients",
+    "trainedThisWeek": "Trained in the last 7 days",
+    "workoutsThisWeek": "Workouts in the last 7 days",
+    "quietTitle": "No workout in the last 7 days",
+    "noPlanTitle": "Waiting for a plan",
+    "inviteCoach": "Invite coach",
+    "coachesEmpty": "No coaches yet",
+    "coachesEmptyBody": "Send an invite link. The coach appears here after signing up.",
+    "clientsEmpty": "No clients yet",
+    "clientsEmptyBody": "Clients appear here after joining with a link from their coach.",
+    "noMatch": "No matching clients",
+    "search": "Name or email",
+    "coach": "Coach",
+    "allCoaches": "All coaches",
+    "clientCount_one": "{{count}} client",
+    "clientCount_other": "{{count}} clients",
+    "trainedCount": "{{value}} trained in the last 7 days",
+    "showClients": "Show clients",
+    "lastWorkout": "Last workout: {{date}}",
+    "neverTrained": "No workouts yet",
+    "workouts_one": "{{count}} workout in the last 7 days",
+    "workouts_other": "{{count}} workouts in the last 7 days",
+    "trainingDays_one": "Plan: {{count}} day a week",
+    "trainingDays_other": "Plan: {{count}} days a week",
+    "noPlan": "No plan yet",
+    "move": "Change coach",
+    "moveTitle": "Change {{name}}'s coach",
+    "moveBody": "The plan and workout history move too. {{coach}} won't see this client anymore.",
+    "newCoach": "New coach",
+    "moveNoCoaches": "There is no other active coach. Invite one first.",
+    "pauseCoachBody": "They won't be able to log in to their clients and exercises. Their clients can keep training.",
+    "nobody": "Nobody",
+    "resumeBody": "They can log in and use the app again."
   }
 }

@@ -99,7 +99,7 @@ describe('login', () => {
 
 describe('joining with an invite', () => {
   beforeEach(() => {
-    backend.invite = { coach_name: 'Dana', client_name: 'Mousa' };
+    backend.invite = { coach_name: 'Dana', client_name: 'Mousa', role: 'client' };
   });
 
   async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {

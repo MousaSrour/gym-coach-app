@@ -1,6 +1,6 @@
 import type { Language } from '@/i18n/languages';
 import { supabase } from '@/lib/supabase';
-import type { Profile } from '@/types/models';
+import type { Profile, UserRole } from '@/types/models';
 
 export async function fetchProfile(userId: string): Promise<Profile> {
   const { data } = await supabase
@@ -29,6 +29,8 @@ export async function logOut(): Promise<void> {
 export interface InviteInfo {
   coach_name: string;
   client_name: string;
+  /** What the new account will be: admins invite coaches, coaches invite clients. */
+  role: UserRole;
 }
 
 /** Returns null when the code is unknown, used or expired. */

@@ -54,7 +54,9 @@
     "resetExpiredTitle": "תוקף הקישור פג",
     "resetExpiredBody": "יש לבקש קישור חדש ולפתוח אותו במכשיר הזה.",
     "inactiveTitle": "החשבון מושהה",
-    "inactiveBody": "כדי לחזור להתאמן, יש לפנות למאמן."
+    "inactiveBody": "כדי לחזור להתאמן, יש לפנות למאמן.",
+    "joinWelcomeCoach": "היי {{client}}! הוזמנת להצטרף כמאמן על ידי {{coach}}.",
+    "inactiveCoachBody": "כדי לקבל שוב גישה, יש לפנות למנהל המכון."
   },
   "errors": {
     "required": "שדה חובה",
@@ -104,7 +106,9 @@
     "clients": "מתאמנים",
     "exercises": "תרגילים",
     "today": "היום",
-    "week": "השבוע שלי"
+    "week": "השבוע שלי",
+    "overview": "סקירה",
+    "coaches": "מאמנים"
   },
   "muscleGroups": {
     "chest": "חזה",
@@ -159,9 +163,15 @@
     "historyTab": "אימונים שבוצעו"
   },
   "invites": {
-    "title": "הזמנת מתאמן",
-    "clientName": "שם המתאמן",
-    "clientNameHint": "אפשר לתקן את השם בזמן ההרשמה.",
+    "title": {
+      "client": "הזמנת מתאמן",
+      "coach": "הזמנת מאמן"
+    },
+    "name": {
+      "client": "שם המתאמן",
+      "coach": "שם המאמן"
+    },
+    "nameHint": "אפשר לתקן את השם בזמן ההרשמה.",
     "create": "יצירת קישור הזמנה",
     "shareBody": "יש לשלוח את הקישור אל {{name}}. הוא פועל פעם אחת ותקף ל-7 ימים.",
     "link": "קישור הזמנה",
@@ -169,7 +179,10 @@
     "copied": "הועתק",
     "copyFailed": "ההעתקה נכשלה. יש לסמן את הקישור ולהעתיק ידנית.",
     "whatsapp": "שליחה בוואטסאפ",
-    "message": "היי {{name}}! זה הקישור להצטרפות לאפליקציית האימונים שלי: {{url}}",
+    "message": {
+      "client": "היי {{name}}! זה הקישור להצטרפות לאפליקציית האימונים שלי: {{url}}",
+      "coach": "היי {{name}}! זה הקישור להצטרפות כמאמן לאפליקציה של המכון: {{url}}"
+    },
     "openTitle": "ממתינים להצטרפות",
     "expiresOn": "בתוקף עד {{date}}",
     "expired": "פג תוקף",
@@ -229,7 +242,8 @@
     "copySameDay": "זה היום שממנו מעתיקים.",
     "copyAction": "העתקה",
     "copyNotEmpty": "ביום הזה כבר יש תרגילים. ההעתקה תחליף אותם.",
-    "copyReplace": "החלפה"
+    "copyReplace": "החלפה",
+    "addedBy": "נוסף על ידי"
   },
   "history": {
     "previousWeek": "השבוע הקודם",
@@ -239,5 +253,44 @@
     "emptyBody": "סטים יופיעו כאן ברגע שהם מסומנים.",
     "planned": "תוכנן:",
     "noDetails": "בוצע, ללא פירוט"
+  },
+  "admin": {
+    "activeCoaches": "מאמנים פעילים",
+    "activeClients": "מתאמנים פעילים",
+    "trainedThisWeek": "התאמנו ב-7 הימים האחרונים",
+    "workoutsThisWeek": "אימונים ב-7 הימים האחרונים",
+    "quietTitle": "ללא אימון ב-7 הימים האחרונים",
+    "noPlanTitle": "ממתינים לתוכנית",
+    "inviteCoach": "הזמנת מאמן",
+    "coachesEmpty": "עדיין אין מאמנים",
+    "coachesEmptyBody": "שולחים קישור הזמנה, והמאמן יופיע כאן אחרי ההרשמה.",
+    "clientsEmpty": "עדיין אין מתאמנים",
+    "clientsEmptyBody": "מתאמנים יופיעו כאן אחרי הצטרפות דרך קישור מהמאמן.",
+    "noMatch": "לא נמצאו מתאמנים",
+    "search": "שם או אימייל",
+    "coach": "מאמן",
+    "allCoaches": "כל המאמנים",
+    "clientCount_one": "מתאמן אחד",
+    "clientCount_two": "{{count}} מתאמנים",
+    "clientCount_other": "{{count}} מתאמנים",
+    "trainedCount": "{{value}} התאמנו ב-7 הימים האחרונים",
+    "showClients": "הצגת המתאמנים",
+    "lastWorkout": "אימון אחרון: {{date}}",
+    "neverTrained": "עדיין אין אימונים",
+    "workouts_one": "אימון אחד ב-7 הימים האחרונים",
+    "workouts_two": "{{count}} אימונים ב-7 הימים האחרונים",
+    "workouts_other": "{{count}} אימונים ב-7 הימים האחרונים",
+    "trainingDays_one": "תוכנית: יום אחד בשבוע",
+    "trainingDays_two": "תוכנית: {{count}} ימים בשבוע",
+    "trainingDays_other": "תוכנית: {{count}} ימים בשבוע",
+    "noPlan": "עדיין אין תוכנית",
+    "move": "החלפת מאמן",
+    "moveTitle": "החלפת המאמן של {{name}}",
+    "moveBody": "התוכנית וההיסטוריה עוברות יחד עם המתאמן. ל-{{coach}} לא תהיה יותר גישה אליהן.",
+    "newCoach": "המאמן החדש",
+    "moveNoCoaches": "אין מאמן פעיל אחר. יש להזמין מאמן קודם.",
+    "pauseCoachBody": "לא תהיה למאמן גישה למתאמנים ולתרגילים. המתאמנים יוכלו להמשיך להתאמן.",
+    "nobody": "אין",
+    "resumeBody": "הכניסה לאפליקציה והשימוש בה יחזרו."
   }
 }

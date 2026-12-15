@@ -7,7 +7,7 @@ import type { UserRole } from '@/types/models';
 import { logOut } from './api';
 import { useAuth } from './authContext';
 
-const HOME: Record<UserRole, string> = { coach: '/coach', client: '/' };
+const HOME: Record<UserRole, string> = { admin: '/admin', coach: '/coach', client: '/' };
 
 /**
  * Sends people to the screens of their role. This is only for convenience: the
@@ -39,7 +39,7 @@ export function RequireRole({ role }: { role: UserRole }) {
     return (
       <FullPageMessage
         title={t('auth.inactiveTitle')}
-        body={t('auth.inactiveBody')}
+        body={t(auth.profile.role === 'client' ? 'auth.inactiveBody' : 'auth.inactiveCoachBody')}
         action={<Button onClick={logOut}>{t('common.logout')}</Button>}
       />
     );

@@ -7,7 +7,7 @@ import { TextField } from '@/components/TextField';
 import { useForm } from '@/lib/useForm';
 import { validators } from '@/lib/validation';
 import type { Invite } from '@/types/models';
-import { useCreateInvite } from './api';
+import { useCreateInvite, useInvitee } from './api';
 import { ShareInvite } from './ShareInvite';
 
 interface InviteDialogProps {
@@ -19,6 +19,7 @@ interface InviteDialogProps {
 export function InviteDialog({ invite: existing, onClose }: InviteDialogProps) {
   const { t } = useTranslation();
   const create = useCreateInvite();
+  const invitee = useInvitee();
   const [invite, setInvite] = useState(existing);
   const form = useForm({
     fields: { client_name: validators.required },
@@ -27,14 +28,14 @@ export function InviteDialog({ invite: existing, onClose }: InviteDialogProps) {
   });
 
   return (
-    <Dialog title={t('invites.title')} onClose={onClose}>
+    <Dialog title={t(`invites.title.${invitee}`)} onClose={onClose}>
       {invite ? (
         <ShareInvite invite={invite} />
       ) : (
         <form onSubmit={form.onSubmit} noValidate className="space-y-5">
           <TextField
-            label={t('invites.clientName')}
-            hint={t('invites.clientNameHint')}
+            label={t(`invites.name.${invitee}`)}
+            hint={t('invites.nameHint')}
             maxLength={80}
             autoComplete="off"
             {...form.fieldProps('client_name')}

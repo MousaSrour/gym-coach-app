@@ -4,13 +4,14 @@ import { Button } from '@/components/Button';
 import { buttonClass } from '@/components/buttonClass';
 import { TextField } from '@/components/TextField';
 import type { Invite } from '@/types/models';
-import { inviteUrl } from './api';
+import { inviteUrl, useInvitee } from './api';
 
 export function ShareInvite({ invite }: { invite: Invite }) {
   const { t } = useTranslation();
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const invitee = useInvitee();
   const url = inviteUrl(invite.code);
-  const message = t('invites.message', { name: invite.client_name, url });
+  const message = t(`invites.message.${invitee}`, { name: invite.client_name, url });
 
   async function copy() {
     try {

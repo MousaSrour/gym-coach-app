@@ -111,7 +111,10 @@ function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
     <>
       <h1 className="text-3xl font-bold">{t('auth.joinTitle')}</h1>
       <p className="mt-2 mb-6 text-stone-600">
-        {t('auth.joinWelcome', { client: invite.client_name, coach: invite.coach_name })}
+        {t(invite.role === 'coach' ? 'auth.joinWelcomeCoach' : 'auth.joinWelcome', {
+          client: invite.client_name,
+          coach: invite.coach_name,
+        })}
       </p>
       <form onSubmit={form.onSubmit} noValidate className="space-y-5">
         {form.errorMessage && <Alert>{form.errorMessage}</Alert>}

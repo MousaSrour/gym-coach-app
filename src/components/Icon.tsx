@@ -13,6 +13,8 @@ const PATHS = {
   back: 'M15 5l-7 7 7 7',
   people:
     'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 4a4 4 0 010 7M18 15a6 6 0 014 5v1',
+  whistle: 'M9 9h12v4h-6.3A6 6 0 119 9zM9 14.5v1M13 9V5',
+  chart: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
   dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
 } as const;
 

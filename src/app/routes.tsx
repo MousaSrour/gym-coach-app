@@ -1,4 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { AdminClientsPage } from '@/features/admin/AdminClientsPage';
+import { AdminCoachesPage } from '@/features/admin/AdminCoachesPage';
+import { OverviewPage } from '@/features/admin/OverviewPage';
 import { AuthLayout } from '@/features/auth/AuthLayout';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { RequireRole, SignedOutOnly } from '@/features/auth/guards';
@@ -18,8 +21,14 @@ import { AppLayout, type NavItem } from './AppLayout';
 import { CrashPage, NotFoundPage } from './errorPages';
 
 const CLIENT_NAV: NavItem[] = [
-  { to: '/', label: 'nav.today', icon: 'clock' },
+  { to: '/', label: 'nav.today', icon: 'clock', end: true },
   { to: '/week', label: 'nav.week', icon: 'calendar' },
+];
+
+const ADMIN_NAV: NavItem[] = [
+  { to: '/admin', label: 'nav.overview', icon: 'chart', end: true },
+  { to: '/admin/coaches', label: 'nav.coaches', icon: 'whistle' },
+  { to: '/admin/clients', label: 'nav.clients', icon: 'people' },
 ];
 
 const COACH_NAV: NavItem[] = [
@@ -77,6 +86,20 @@ export const routes: RouteObject[] = [
                 ],
               },
               { path: 'exercises', element: <ExercisesPage /> },
+            ],
+          },
+        ],
+      },
+      {
+        path: 'admin',
+        element: <RequireRole role="admin" />,
+        children: [
+          {
+            element: <AppLayout nav={ADMIN_NAV} />,
+            children: [
+              { index: true, element: <OverviewPage /> },
+              { path: 'coaches', element: <AdminCoachesPage /> },
+              { path: 'clients', element: <AdminClientsPage /> },
             ],
           },
         ],

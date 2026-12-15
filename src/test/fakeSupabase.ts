@@ -1,6 +1,7 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { vi } from 'vitest';
 import type { InviteInfo } from '@/features/auth/api';
+import type { Person } from '@/features/admin/api';
 import type { Profile } from '@/types/models';
 
 type Row = Record<string, unknown>;
@@ -11,6 +12,8 @@ export const backend = {
   session: null as Session | null,
   profile: null as Profile | null,
   invite: null as InviteInfo | null,
+  /** What an admin gets to see. */
+  people: [] as Person[],
   /** Rows per table. Filters work; embedded rows must already be in place. */
   tables: {} as Record<string, Row[]>,
 };
@@ -105,13 +108,14 @@ export const supabase = {
     throwOnError: async () => {
       await Promise.resolve();
       if (name === 'log_set') logSet(args);
+      if (name === 'admin_people') return { data: backend.people };
       return { data: name === 'check_invite' && backend.invite ? [backend.invite] : [] };
     },
   })),
 };
 
 export function resetBackend(): void {
-  Object.assign(backend, { session: null, profile: null, invite: null, tables: {} });
+  Object.assign(backend, { session: null, profile: null, invite: null, people: [], tables: {} });
   listeners.clear();
   vi.clearAllMocks();
 }
