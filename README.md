@@ -3,8 +3,8 @@
 A mobile-first web app for a gym coach and their clients. The coach builds a weekly plan for each
 client; clients open it on their phone, watch how each exercise is done and tick off their sets.
 
-> **Status:** in development. Database, security rules, login and invite-based signup are done.
-> Coach and client screens are next.
+> **Status:** in development. Login, invites, the exercise library and the plan builder are done.
+> The client screens are next.
 
 ## Tech stack
 
