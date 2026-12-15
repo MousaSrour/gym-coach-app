@@ -286,5 +286,49 @@
     "pauseCoachBody": "They won't be able to log in to their clients and exercises. Their clients can keep training.",
     "nobody": "Nobody",
     "resumeBody": "They can log in and use the app again."
+  },
+  "animation": {
+    "label": "3D animation of the exercise",
+    "play": "Play",
+    "pause": "Pause",
+    "slow": "Slow motion",
+    "turnHint": "Drag sideways to turn the figure",
+    "unsupported": "This device can't show the 3D animation.",
+    "main": "Main muscles",
+    "helping": "Helping muscles",
+    "views": "What to look at",
+    "muscles": {
+      "quads": "Front of the thighs",
+      "hamstrings": "Back of the thighs",
+      "glutes": "Glutes",
+      "adductors": "Inner thighs",
+      "calves": "Calves",
+      "core": "Core",
+      "lowerBack": "Lower back",
+      "upperBack": "Upper back",
+      "chest": "Chest",
+      "shoulders": "Shoulders",
+      "biceps": "Biceps",
+      "triceps": "Triceps"
+    },
+    "squat": {
+      "name": "Back Squat",
+      "full": {
+        "title": "Full move",
+        "cue": "Sit down between your legs, slowly. Then stand up strongly."
+      },
+      "knees": {
+        "title": "Knees",
+        "cue": "Knees move in the same direction as your toes. Don't let them fall inwards."
+      },
+      "back": {
+        "title": "Back",
+        "cue": "Keep your back straight and your chest up, all the way down."
+      },
+      "feet": {
+        "title": "Feet",
+        "cue": "Heels stay on the floor. Keep your weight over the middle of the foot."
+      }
+    }
   }
 }

@@ -28,7 +28,7 @@ export default defineConfig([
   },
   {
     // The entry point has nothing to export, so it can't be fast-refreshed.
-    files: ['src/main.tsx'],
+    files: ['src/main.tsx', 'src/preview/main.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 ]);
