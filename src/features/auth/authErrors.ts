@@ -1,4 +1,5 @@
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
+import type { ErrorKey } from '@/lib/errors';
 
 const KEY_BY_CODE = {
   invalid_credentials: 'errors.invalidCredentials',
@@ -10,19 +11,13 @@ const KEY_BY_CODE = {
   same_password: 'errors.samePassword',
   over_request_rate_limit: 'errors.rateLimited',
   over_email_send_rate_limit: 'errors.rateLimited',
-} as const;
-
-export type AuthErrorKey =
-  | (typeof KEY_BY_CODE)[keyof typeof KEY_BY_CODE]
-  | 'errors.inviteUsed'
-  | 'errors.network'
-  | 'errors.unknown';
+} as const satisfies Record<string, ErrorKey>;
 
 const isKnownCode = (code: string | undefined): code is keyof typeof KEY_BY_CODE =>
   code !== undefined && Object.hasOwn(KEY_BY_CODE, code);
 
 /** Turns any error from the auth API into a translation key. */
-export function authErrorKey(error: unknown, action: 'signup' | 'other' = 'other'): AuthErrorKey {
+export function authErrorKey(error: unknown, action: 'signup' | 'other' = 'other'): ErrorKey {
   if (!isAuthError(error)) return 'errors.unknown';
   if (isKnownCode(error.code)) return KEY_BY_CODE[error.code];
   // What Supabase reports when our signup trigger rejects the invite.

@@ -10,10 +10,11 @@ import { Spinner } from '@/components/Spinner';
 import { TextField } from '@/components/TextField';
 import { checkInvite, joinWithInvite, logOut, type InviteInfo } from './api';
 import { useAuth } from './authContext';
+import { authErrorKey } from './authErrors';
 import { EmailField } from './EmailField';
 import { TextLink } from './TextLink';
-import { useAuthForm } from './useAuthForm';
-import { validators } from './validation';
+import { useForm } from '@/lib/useForm';
+import { validators } from '@/lib/validation';
 
 export function JoinPage() {
   const { t } = useTranslation();
@@ -82,7 +83,7 @@ interface JoinFormProps {
 
 function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
   const { t, i18n } = useTranslation();
-  const form = useAuthForm({
+  const form = useForm({
     fields: {
       fullName: validators.required,
       email: validators.email,
@@ -98,7 +99,7 @@ function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
         locale: i18n.language,
       });
     },
-    action: 'signup',
+    errorKey: (error) => authErrorKey(error, 'signup'),
   });
 
   // Only when email confirmation is switched on in Supabase.

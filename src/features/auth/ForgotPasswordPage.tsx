@@ -5,16 +5,18 @@ import { Button } from '@/components/Button';
 import { buttonClass } from '@/components/buttonClass';
 import { Message } from '@/components/Message';
 import { sendPasswordReset } from './api';
+import { authErrorKey } from './authErrors';
 import { EmailField } from './EmailField';
 import { TextLink } from './TextLink';
-import { useAuthForm } from './useAuthForm';
-import { validators } from './validation';
+import { useForm } from '@/lib/useForm';
+import { validators } from '@/lib/validation';
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const form = useAuthForm({
+  const form = useForm({
     fields: { email: validators.email },
     submit: ({ email }) => sendPasswordReset(email.trim()),
+    errorKey: authErrorKey,
   });
 
   if (form.isSuccess) {

@@ -3,16 +3,18 @@ import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
 import { logIn } from './api';
+import { authErrorKey } from './authErrors';
 import { EmailField } from './EmailField';
 import { TextLink } from './TextLink';
-import { useAuthForm } from './useAuthForm';
-import { validators } from './validation';
+import { useForm } from '@/lib/useForm';
+import { validators } from '@/lib/validation';
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const form = useAuthForm({
+  const form = useForm({
     fields: { email: validators.email, password: validators.required },
     submit: ({ email, password }) => logIn(email.trim(), password),
+    errorKey: authErrorKey,
   });
 
   return (

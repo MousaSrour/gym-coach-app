@@ -8,16 +8,18 @@ import { Spinner } from '@/components/Spinner';
 import { TextField } from '@/components/TextField';
 import { setNewPassword } from './api';
 import { useAuth } from './authContext';
-import { useAuthForm } from './useAuthForm';
-import { validators } from './validation';
+import { authErrorKey } from './authErrors';
+import { useForm } from '@/lib/useForm';
+import { validators } from '@/lib/validation';
 
 /** Opened from the reset email; Supabase signs the user in from the link itself. */
 export function ResetPasswordPage() {
   const { t } = useTranslation();
   const auth = useAuth();
-  const form = useAuthForm({
+  const form = useForm({
     fields: { password: validators.newPassword },
     submit: ({ password }) => setNewPassword(password),
+    errorKey: authErrorKey,
   });
 
   if (form.isSuccess) return <Navigate to="/" replace />;
