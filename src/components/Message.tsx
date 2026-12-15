@@ -11,7 +11,7 @@ interface MessageProps {
 export function Message({ title, body, action }: MessageProps) {
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-3 px-6 py-10 text-center">
-      <h1 className="text-xl font-bold">{title}</h1>
+      <h2 className="text-xl font-bold">{title}</h2>
       {body && <p className="text-stone-600">{body}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>

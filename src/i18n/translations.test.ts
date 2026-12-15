@@ -9,6 +9,11 @@ const keys = (tree: Tree, prefix = ''): string[] =>
     typeof value === 'string' ? `${prefix}${key}` : keys(value, `${prefix}${key}.`),
   );
 
-it('Hebrew has exactly the same keys as English', () => {
-  expect(keys(he).sort()).toEqual(keys(en).sort());
+/** Languages have different plural forms (Hebrew also has "_two"), so compare without them. */
+const messages = (tree: Tree) => [
+  ...new Set(keys(tree).map((key) => key.replace(/_(one|two|few|many|other)$/, ''))),
+];
+
+it('Hebrew has exactly the same messages as English', () => {
+  expect(messages(he).sort()).toEqual(messages(en).sort());
 });

@@ -1,6 +1,7 @@
 const VARIANTS = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800',
   secondary: 'border border-stone-300 bg-white text-stone-900 hover:bg-stone-100',
+  danger: 'bg-red-700 text-white hover:bg-red-800',
 } as const;
 
 export type ButtonVariant = keyof typeof VARIANTS;

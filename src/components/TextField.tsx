@@ -1,31 +1,42 @@
-import { useId, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
+import { Field, type FieldProps } from './Field';
 
-interface TextFieldProps extends ComponentProps<'input'> {
-  label: string;
-  hint?: string;
-  error?: string;
+export function TextField({ label, hint, error, ...props }: FieldProps & ComponentProps<'input'>) {
+  return (
+    <Field label={label} hint={hint} error={error}>
+      {(control) => <input {...control} {...props} />}
+    </Field>
+  );
 }
 
-export function TextField({ label, hint, error, className = '', ...props }: TextFieldProps) {
-  const id = useId();
-  const message = error ?? hint;
+export function NumberField(props: FieldProps & ComponentProps<'input'>) {
+  return <TextField type="number" inputMode="numeric" min={0} {...props} />;
+}
+
+export function TextAreaField({
+  label,
+  hint,
+  error,
+  ...props
+}: FieldProps & ComponentProps<'textarea'>) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block font-medium">
-        {label}
-      </label>
-      <input
-        id={id}
-        aria-invalid={!!error}
-        aria-describedby={message ? `${id}-message` : undefined}
-        className={`min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base outline-brand-700 focus-visible:outline-2 aria-invalid:border-red-600 ${className}`}
-        {...props}
-      />
-      {message && (
-        <p id={`${id}-message`} className={`text-sm ${error ? 'text-red-700' : 'text-stone-600'}`}>
-          {message}
-        </p>
+    <Field label={label} hint={hint} error={error}>
+      {({ className, ...control }) => (
+        <textarea rows={3} className={`${className} py-3`} {...control} {...props} />
       )}
-    </div>
+    </Field>
+  );
+}
+
+export function SelectField({
+  label,
+  hint,
+  error,
+  ...props
+}: FieldProps & ComponentProps<'select'>) {
+  return (
+    <Field label={label} hint={hint} error={error}>
+      {(control) => <select {...control} {...props} />}
+    </Field>
   );
 }
