@@ -1,0 +1,70 @@
+{
+  "app": { "name": "Gym Coach" },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "logout": "Log out",
+    "language": "Language",
+    "somethingWrong": "Something went wrong",
+    "checkConnection": "Check your internet connection and try again.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page doesn't exist or has moved.",
+    "goHome": "Go to the home page",
+    "comingSoon": "Coming soon"
+  },
+  "setup": {
+    "title": "The app isn't connected yet",
+    "body": "Copy .env.example to .env, fill in your Supabase URL and public key, then restart the app."
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least 8 characters",
+    "fullName": "Full name",
+    "loginTitle": "Log in",
+    "loginAction": "Log in",
+    "forgotLink": "Forgot your password?",
+    "haveInvite": "Got an invite link from your coach? Open it to create your account.",
+    "joinTitle": "Create your account",
+    "joinWelcome": "Hi {{client}}! {{coach}} invited you to train together.",
+    "joinAction": "Create account",
+    "joinInvalidTitle": "This invite isn't valid",
+    "joinInvalidBody": "It may have expired or already been used. Ask your coach for a new link.",
+    "alreadyLoggedIn": "You're already logged in on this device. Log out to use this invite.",
+    "confirmEmailTitle": "Check your email",
+    "confirmEmailBody": "We sent you a link to confirm your account.",
+    "haveAccount": "Already have an account? Log in",
+    "forgotTitle": "Reset your password",
+    "forgotBody": "Enter your email and we'll send you a link to choose a new password.",
+    "forgotAction": "Send link",
+    "forgotSentTitle": "Check your email",
+    "forgotSentBody": "If there's an account for this address, a reset link is on its way.",
+    "backToLogin": "Back to login",
+    "resetTitle": "Choose a new password",
+    "resetAction": "Save password",
+    "resetExpiredTitle": "This link has expired",
+    "resetExpiredBody": "Ask for a new link and open it on this device.",
+    "inactiveTitle": "Your account is paused",
+    "inactiveBody": "Contact your coach to get access again."
+  },
+  "errors": {
+    "required": "This field is required",
+    "invalidEmail": "Enter a valid email address",
+    "passwordTooShort": "Use at least 8 characters",
+    "invalidCredentials": "Wrong email or password",
+    "emailNotConfirmed": "Confirm your email first. Check your inbox.",
+    "emailTaken": "This email already has an account. Try logging in.",
+    "weakPassword": "This password is too easy to guess. Choose a stronger one.",
+    "samePassword": "Choose a password that's different from your current one",
+    "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+    "inviteUsed": "We couldn't create the account. The invite may have just expired or been used.",
+    "network": "Can't reach the server. Check your connection and try again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "coach": {
+    "homeTitle": "Hello, {{name}}",
+    "homeBody": "Clients, exercises and plans will appear here."
+  },
+  "client": { "homeTitle": "Hello, {{name}}", "homeBody": "Today's workout will appear here." }
+}

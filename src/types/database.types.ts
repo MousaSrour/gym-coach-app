@@ -1,0 +1,378 @@
+// Mirrors supabase/migrations in the format of `supabase gen types typescript`.
+// Regenerate with `npm run gen:types` after every schema change; do not add
+// hand-written helpers here (they belong in ./models.ts).
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      exercises: {
+        Row: {
+          archived_at: string | null;
+          coach_id: string;
+          created_at: string;
+          description: string;
+          id: string;
+          muscle_group: Database['public']['Enums']['muscle_group'];
+          name_en: string | null;
+          name_he: string;
+          video_url: string | null;
+        };
+        Insert: {
+          archived_at?: string | null;
+          coach_id?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          muscle_group?: Database['public']['Enums']['muscle_group'];
+          name_en?: string | null;
+          name_he: string;
+          video_url?: string | null;
+        };
+        Update: {
+          archived_at?: string | null;
+          coach_id?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          muscle_group?: Database['public']['Enums']['muscle_group'];
+          name_en?: string | null;
+          name_he?: string;
+          video_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'exercises_coach_id_fkey';
+            columns: ['coach_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      invites: {
+        Row: {
+          client_name: string;
+          coach_id: string;
+          code: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        Insert: {
+          client_name: string;
+          coach_id?: string;
+          code?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          client_name?: string;
+          coach_id?: string;
+          code?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invites_coach_id_fkey';
+            columns: ['coach_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invites_used_by_fkey';
+            columns: ['used_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      plan_days: {
+        Row: {
+          client_id: string;
+          coach_id: string;
+          created_at: string;
+          day_of_week: number;
+          id: string;
+          notes: string;
+          title: string;
+        };
+        Insert: {
+          client_id: string;
+          coach_id?: string;
+          created_at?: string;
+          day_of_week: number;
+          id?: string;
+          notes?: string;
+          title?: string;
+        };
+        Update: {
+          client_id?: string;
+          coach_id?: string;
+          created_at?: string;
+          day_of_week?: number;
+          id?: string;
+          notes?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'plan_days_client_id_coach_id_fkey';
+            columns: ['client_id', 'coach_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id', 'coach_id'];
+          },
+        ];
+      };
+      plan_exercises: {
+        Row: {
+          duration_seconds: number | null;
+          exercise_id: string;
+          id: string;
+          notes: string;
+          plan_day_id: string;
+          position: number;
+          reps_max: number | null;
+          reps_min: number | null;
+          rest_seconds: number;
+          sets: number;
+          weight_kg: number | null;
+        };
+        Insert: {
+          duration_seconds?: number | null;
+          exercise_id: string;
+          id?: string;
+          notes?: string;
+          plan_day_id: string;
+          position: number;
+          reps_max?: number | null;
+          reps_min?: number | null;
+          rest_seconds?: number;
+          sets: number;
+          weight_kg?: number | null;
+        };
+        Update: {
+          duration_seconds?: number | null;
+          exercise_id?: string;
+          id?: string;
+          notes?: string;
+          plan_day_id?: string;
+          position?: number;
+          reps_max?: number | null;
+          reps_min?: number | null;
+          rest_seconds?: number;
+          sets?: number;
+          weight_kg?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'plan_exercises_exercise_id_fkey';
+            columns: ['exercise_id'];
+            isOneToOne: false;
+            referencedRelation: 'exercises';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'plan_exercises_plan_day_id_fkey';
+            columns: ['plan_day_id'];
+            isOneToOne: false;
+            referencedRelation: 'plan_days';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          coach_id: string | null;
+          created_at: string;
+          full_name: string;
+          id: string;
+          is_active: boolean;
+          locale: string;
+          role: Database['public']['Enums']['user_role'];
+        };
+        Insert: {
+          coach_id?: string | null;
+          created_at?: string;
+          full_name: string;
+          id: string;
+          is_active?: boolean;
+          locale?: string;
+          role: Database['public']['Enums']['user_role'];
+        };
+        Update: {
+          coach_id?: string | null;
+          created_at?: string;
+          full_name?: string;
+          id?: string;
+          is_active?: boolean;
+          locale?: string;
+          role?: Database['public']['Enums']['user_role'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'profiles_coach_id_fkey';
+            columns: ['coach_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      workout_logs: {
+        Row: {
+          client_id: string;
+          completed_at: string;
+          day_title: string;
+          duration_done: number | null;
+          exercise_id: string | null;
+          exercise_name_en: string | null;
+          exercise_name_he: string;
+          id: string;
+          performed_on: string;
+          plan_exercise_id: string | null;
+          planned_duration_seconds: number | null;
+          planned_reps_max: number | null;
+          planned_reps_min: number | null;
+          planned_sets: number;
+          planned_weight_kg: number | null;
+          reps_done: number | null;
+          set_number: number;
+          weight_done: number | null;
+        };
+        Insert: {
+          client_id?: string;
+          completed_at?: string;
+          day_title: string;
+          duration_done?: number | null;
+          exercise_id?: string | null;
+          exercise_name_en?: string | null;
+          exercise_name_he: string;
+          id?: string;
+          performed_on: string;
+          plan_exercise_id?: string | null;
+          planned_duration_seconds?: number | null;
+          planned_reps_max?: number | null;
+          planned_reps_min?: number | null;
+          planned_sets: number;
+          planned_weight_kg?: number | null;
+          reps_done?: number | null;
+          set_number: number;
+          weight_done?: number | null;
+        };
+        Update: {
+          client_id?: string;
+          completed_at?: string;
+          day_title?: string;
+          duration_done?: number | null;
+          exercise_id?: string | null;
+          exercise_name_en?: string | null;
+          exercise_name_he?: string;
+          id?: string;
+          performed_on?: string;
+          plan_exercise_id?: string | null;
+          planned_duration_seconds?: number | null;
+          planned_reps_max?: number | null;
+          planned_reps_min?: number | null;
+          planned_sets?: number;
+          planned_weight_kg?: number | null;
+          reps_done?: number | null;
+          set_number?: number;
+          weight_done?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'workout_logs_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'workout_logs_exercise_id_fkey';
+            columns: ['exercise_id'];
+            isOneToOne: false;
+            referencedRelation: 'exercises';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'workout_logs_plan_exercise_id_fkey';
+            columns: ['plan_exercise_id'];
+            isOneToOne: false;
+            referencedRelation: 'plan_exercises';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      check_invite: {
+        Args: { p_code: string };
+        Returns: { client_name: string; coach_name: string }[];
+      };
+      copy_plan_day: {
+        Args: {
+          p_replace?: boolean;
+          p_source_day_id: string;
+          p_target_client_id: string;
+          p_target_day_of_week: number;
+        };
+        Returns: string;
+      };
+      log_set: {
+        Args: {
+          p_duration_done?: number;
+          p_performed_on: string;
+          p_plan_exercise_id: string;
+          p_reps_done?: number;
+          p_set_number: number;
+          p_weight_done?: number;
+        };
+        Returns: undefined;
+      };
+      ping: { Args: never; Returns: boolean };
+      reorder_plan_exercises: {
+        Args: { p_ids: string[]; p_plan_day_id: string };
+        Returns: undefined;
+      };
+      set_client_active: {
+        Args: { p_client_id: string; p_is_active: boolean };
+        Returns: undefined;
+      };
+    };
+    Enums: {
+      muscle_group:
+        | 'chest'
+        | 'back'
+        | 'shoulders'
+        | 'biceps'
+        | 'triceps'
+        | 'legs'
+        | 'glutes'
+        | 'core'
+        | 'cardio'
+        | 'full_body'
+        | 'other';
+      user_role: 'coach' | 'client';
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};

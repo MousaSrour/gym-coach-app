@@ -1,0 +1,70 @@
+{
+  "app": { "name": "Gym Coach" },
+  "common": {
+    "loading": "טוען…",
+    "retry": "ניסיון נוסף",
+    "logout": "התנתקות",
+    "language": "שפה",
+    "somethingWrong": "משהו השתבש",
+    "checkConnection": "יש לבדוק את החיבור לאינטרנט ולנסות שוב.",
+    "notFoundTitle": "הדף לא נמצא",
+    "notFoundBody": "הדף לא קיים או שהועבר.",
+    "goHome": "לדף הבית",
+    "comingSoon": "בקרוב"
+  },
+  "setup": {
+    "title": "האפליקציה עדיין לא מחוברת",
+    "body": "יש להעתיק את הקובץ .env.example לקובץ .env, למלא את הכתובת והמפתח הציבורי של Supabase ולהפעיל מחדש."
+  },
+  "auth": {
+    "email": "אימייל",
+    "password": "סיסמה",
+    "newPassword": "סיסמה חדשה",
+    "passwordHint": "לפחות 8 תווים",
+    "fullName": "שם מלא",
+    "loginTitle": "התחברות",
+    "loginAction": "התחברות",
+    "forgotLink": "שכחת סיסמה?",
+    "haveInvite": "קיבלת קישור הזמנה מהמאמן? יש לפתוח אותו כדי ליצור חשבון.",
+    "joinTitle": "יצירת חשבון",
+    "joinWelcome": "היי {{client}}! הוזמנת להתאמן עם {{coach}}.",
+    "joinAction": "יצירת חשבון",
+    "joinInvalidTitle": "ההזמנה אינה תקפה",
+    "joinInvalidBody": "ייתכן שפג תוקפה או שכבר נעשה בה שימוש. אפשר לבקש מהמאמן קישור חדש.",
+    "alreadyLoggedIn": "כבר יש חשבון מחובר במכשיר הזה. כדי להשתמש בהזמנה יש להתנתק.",
+    "confirmEmailTitle": "בדיקת אימייל",
+    "confirmEmailBody": "שלחנו קישור לאישור החשבון.",
+    "haveAccount": "כבר יש לך חשבון? להתחברות",
+    "forgotTitle": "איפוס סיסמה",
+    "forgotBody": "יש להזין אימייל ונשלח קישור לבחירת סיסמה חדשה.",
+    "forgotAction": "שליחת קישור",
+    "forgotSentTitle": "בדיקת אימייל",
+    "forgotSentBody": "אם קיים חשבון עם הכתובת הזו, קישור לאיפוס כבר בדרך.",
+    "backToLogin": "חזרה להתחברות",
+    "resetTitle": "בחירת סיסמה חדשה",
+    "resetAction": "שמירת סיסמה",
+    "resetExpiredTitle": "תוקף הקישור פג",
+    "resetExpiredBody": "יש לבקש קישור חדש ולפתוח אותו במכשיר הזה.",
+    "inactiveTitle": "החשבון מושהה",
+    "inactiveBody": "כדי לחזור להתאמן, יש לפנות למאמן."
+  },
+  "errors": {
+    "required": "שדה חובה",
+    "invalidEmail": "כתובת האימייל אינה תקינה",
+    "passwordTooShort": "יש להזין לפחות 8 תווים",
+    "invalidCredentials": "האימייל או הסיסמה שגויים",
+    "emailNotConfirmed": "יש לאשר קודם את האימייל. הקישור נמצא בתיבת הדואר.",
+    "emailTaken": "כבר קיים חשבון עם האימייל הזה. אפשר לנסות להתחבר.",
+    "weakPassword": "קל מדי לנחש את הסיסמה הזו. יש לבחור סיסמה חזקה יותר.",
+    "samePassword": "יש לבחור סיסמה שונה מהסיסמה הנוכחית",
+    "rateLimited": "יותר מדי ניסיונות. יש להמתין כמה דקות ולנסות שוב.",
+    "inviteUsed": "לא הצלחנו ליצור את החשבון. ייתכן שההזמנה פגה או נוצלה ממש עכשיו.",
+    "network": "אין תקשורת עם השרת. יש לבדוק את החיבור ולנסות שוב.",
+    "unknown": "משהו השתבש. יש לנסות שוב."
+  },
+  "coach": {
+    "homeTitle": "שלום, {{name}}",
+    "homeBody": "כאן יופיעו המתאמנים, התרגילים והתוכניות."
+  },
+  "client": { "homeTitle": "שלום, {{name}}", "homeBody": "כאן יופיע האימון של היום." }
+}
