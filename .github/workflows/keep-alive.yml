@@ -1,0 +1,40 @@
+name: Keep Supabase awake
+
+# Free Supabase projects are paused after about a week with little activity.
+# This sends a few harmless requests to the database every day.
+#
+# GitHub turns scheduled workflows off in public repositories after 60 days
+# without repository activity. See docs/deployment.md for what to do then.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Both values are public by design, so they are variables, not secrets.
+      SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      SUPABASE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Call ping()
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Add the repository variables described in docs/deployment.md"
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            answer=$(curl --silent --show-error --fail --retry 3 --retry-all-errors --max-time 30 \
+              --request POST "$SUPABASE_URL/rest/v1/rpc/ping" \
+              --header "apikey: $SUPABASE_KEY" \
+              --header "Content-Type: application/json" \
+              --data '{}')
+            echo "Request $attempt: $answer"
+            [ "$answer" = "true" ] || exit 1
+            sleep 5
+          done
