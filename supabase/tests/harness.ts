@@ -64,10 +64,6 @@ export class TestDb {
     return result.rows;
   }
 
-  async seed(): Promise<void> {
-    await this.pg.exec(readFileSync(join(supabaseDir, 'seed.sql'), 'utf8'));
-  }
-
   async createCoach(email: string, name = 'Coach'): Promise<string> {
     return this.createStaff(email, name, 'coach');
   }

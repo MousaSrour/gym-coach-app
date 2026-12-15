@@ -5,7 +5,7 @@ import type { Exercise } from '@/types/models';
 
 export type ExerciseInput = Pick<
   Exercise,
-  'name_he' | 'name_en' | 'muscle_group' | 'description' | 'video_url'
+  'name_he' | 'name_en' | 'muscle_group' | 'equipment' | 'difficulty' | 'description' | 'video_url'
 >;
 
 async function fetchExercises(): Promise<Exercise[]> {

@@ -7,10 +7,13 @@ export type Muscle =
   | 'core'
   | 'lowerBack'
   | 'upperBack'
+  | 'lats'
+  | 'obliques'
   | 'chest'
   | 'shoulders'
   | 'biceps'
-  | 'triceps';
+  | 'triceps'
+  | 'forearms';
 
 /** The muscles an exercise works, from strongest colour to none. */
 export interface WorkedMuscles {
@@ -81,7 +84,12 @@ export const torso: MuscleMap = (point) => ({
   core: oval(point.along, fromFront(point), 0.4, 0.24, 0.85),
   chest: oval(point.along, fromFront(point), 0.73, 0.13, 1.2),
   lowerBack: oval(point.along, fromBack(point), 0.46, 0.17, 0.6),
-  upperBack: oval(point.along, fromBack(point), 0.74, 0.2, 1.3),
+  upperBack: oval(point.along, fromBack(point), 0.78, 0.16, 1.1),
+  // One on each side, so measured from the middle of either.
+  lats: oval(point.along, Math.abs(fromBack(point) - 0.95), 0.58, 0.2, 0.75),
+  obliques: oval(point.along, Math.abs(fromFront(point) - 1.25), 0.4, 0.2, 0.5),
 });
+
+export const forearm: MuscleMap = ({ along }) => ({ forearms: 1 - ramp(along, 0.55, 0.8) });
 
 export const none: MuscleMap = () => ({});

@@ -6,7 +6,15 @@ import type { Prescription } from './prescription';
 export interface PlanItem extends PlanExercise {
   exercise: Pick<
     Exercise,
-    'id' | 'name_he' | 'name_en' | 'muscle_group' | 'video_url' | 'description'
+    | 'id'
+    | 'name_he'
+    | 'name_en'
+    | 'muscle_group'
+    | 'equipment'
+    | 'difficulty'
+    | 'animation'
+    | 'video_url'
+    | 'description'
   >;
   /** The coach who added it to the plan, also after the client moved to another coach. */
   added_by_coach: Pick<Profile, 'id' | 'full_name'> | null;
@@ -22,7 +30,8 @@ async function fetchPlan(clientId: string): Promise<PlanDayWithItems[]> {
     .select(
       `*, items:plan_exercises(
         *, exercise:exercises!plan_exercises_exercise_id_fkey(
-          id, name_he, name_en, muscle_group, video_url, description
+          id, name_he, name_en, muscle_group, equipment, difficulty, animation, video_url,
+          description
         ),
         added_by_coach:profiles!plan_exercises_added_by_fkey(id, full_name)
       )`,

@@ -181,7 +181,8 @@ In the Supabase dashboard, under **Authentication**:
 2. Straight afterwards, go to **Authentication → Users → Add user → Create new user** and use the
    same email. The permission is used up once the account exists.
 3. Log in to the app as the admin and invite the coaches under **Coaches**.
-4. Optional: paste `supabase/seed.sql` into the SQL Editor to add 26 sample exercises in Hebrew.
+
+Every new coach starts with their own copy of a library of 120 exercises.
 
 ### 6. Connect the app
 
@@ -243,5 +244,4 @@ src/
 supabase/
   migrations/   tables, policies, functions
   tests/        security tests
-  seed.sql      sample exercises
 ```

@@ -5,6 +5,7 @@ type Tables = Database['public']['Tables'];
 export type Profile = Tables['profiles']['Row'];
 export type UserRole = Database['public']['Enums']['user_role'];
 export type MuscleGroup = Database['public']['Enums']['muscle_group'];
+export type Equipment = Database['public']['Enums']['equipment'];
 export type Exercise = Tables['exercises']['Row'];
 export type Invite = Tables['invites']['Row'];
 export type PlanDay = Tables['plan_days']['Row'];

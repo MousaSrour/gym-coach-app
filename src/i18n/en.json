@@ -123,6 +123,17 @@
     "full_body": "Full body",
     "other": "Other"
   },
+  "equipment": {
+    "bodyweight": "Bodyweight",
+    "barbell": "Barbell",
+    "dumbbell": "Dumbbells",
+    "machine": "Machine",
+    "cable": "Cable",
+    "band": "Resistance band",
+    "stability_ball": "Stability ball",
+    "medicine_ball": "Medicine ball",
+    "other": "Other"
+  },
   "exercises": {
     "title": "Exercises",
     "add": "New exercise",
@@ -143,7 +154,19 @@
     "description": "How to do it",
     "removeNamed": "Delete {{name}}",
     "removeTitle": "Delete {{name}}?",
-    "removeBody": "It disappears from your library. Plans that already use it keep it."
+    "removeBody": "It disappears from your library. Plans that already use it keep it.",
+    "count_one": "1 exercise",
+    "count_other": "{{count}} exercises",
+    "equipment": "Equipment",
+    "difficulty": "Difficulty",
+    "difficultyOf": "Difficulty {{level}} of 5",
+    "difficultyLevels": {
+      "1": "1 – Very easy",
+      "2": "2 – Easy",
+      "3": "3 – Medium",
+      "4": "4 – Hard",
+      "5": "5 – Very hard"
+    }
   },
   "clients": {
     "title": "Clients",
@@ -309,26 +332,24 @@
       "chest": "Chest",
       "shoulders": "Shoulders",
       "biceps": "Biceps",
-      "triceps": "Triceps"
+      "triceps": "Triceps",
+      "lats": "Lats",
+      "obliques": "Side abs",
+      "forearms": "Forearms"
     },
-    "squat": {
-      "name": "Back Squat",
-      "full": {
-        "title": "Full move",
-        "cue": "Sit down between your legs, slowly. Then stand up strongly."
-      },
-      "knees": {
-        "title": "Knees",
-        "cue": "Knees move in the same direction as your toes. Don't let them fall inwards."
-      },
-      "back": {
-        "title": "Back",
-        "cue": "Keep your back straight and your chest up, all the way down."
-      },
-      "feet": {
-        "title": "Feet",
-        "cue": "Heels stay on the floor. Keep your weight over the middle of the foot."
-      }
-    }
+    "parts": {
+      "full": "Full move",
+      "knees": "Knees",
+      "back": "Back",
+      "feet": "Feet",
+      "hips": "Hips",
+      "elbows": "Elbows",
+      "hands": "Hands",
+      "shoulders": "Shoulders",
+      "chest": "Chest",
+      "core": "Core",
+      "head": "Head"
+    },
+    "loadFailed": "The animation couldn't be loaded. Check your connection and reload the page."
   }
 }

@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
+import { DEFAULT_LANGUAGE, isLanguage } from '@/i18n/languages';
 import type { Motion } from './motion';
 import { MUSCLE_COLORS, type WorkedMuscles } from './muscles';
 import { Stage } from './stage';
 
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const canShow3D = () => document.createElement('canvas').getContext('webgl2') !== null;
+const canShow3D = () => Boolean(document.createElement('canvas').getContext('webgl2'));
 
 /** Plays one exercise on a 3D mannequin, with close-ups, cues and the muscles that work. */
 export function ExerciseAnimation({ motion }: { motion: Motion }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [view, setView] = useState(motion.views[0]);
   const [isPlaying, setIsPlaying] = useState(() => !prefersStill());
@@ -73,6 +74,8 @@ export function ExerciseAnimation({ motion }: { motion: Motion }) {
   }
   const stopTurning = () => (dragFrom.current = null);
 
+  const cue = view.cue[isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE];
+
   if (!isSupported) return <p className="text-stone-600">{t('animation.unsupported')}</p>;
 
   return (
@@ -81,7 +84,7 @@ export function ExerciseAnimation({ motion }: { motion: Motion }) {
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={t(`animation.${motion.name}.${view.id}.cue`)}
+          aria-label={cue}
           onPointerDown={startTurning}
           onPointerMove={turn}
           onPointerUp={stopTurning}
@@ -125,12 +128,12 @@ export function ExerciseAnimation({ motion }: { motion: Motion }) {
             }}
             className="min-h-11 rounded-lg px-1 text-sm font-medium text-stone-700 outline-brand-700 focus-visible:outline-2 aria-pressed:bg-white aria-pressed:text-brand-800 sm:text-base"
           >
-            {t(`animation.${motion.name}.${option.id}.title`)}
+            {t(`animation.parts.${option.id}`)}
           </button>
         ))}
       </div>
       <p aria-live="polite" className="mt-3 min-h-14 text-lg font-medium">
-        {t(`animation.${motion.name}.${view.id}.cue`)}
+        {cue}
       </p>
 
       <dl className="mt-3 space-y-2">
@@ -150,18 +153,18 @@ interface MuscleListProps {
 function MuscleList({ kind, muscles }: MuscleListProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex gap-2">
-      <span
-        aria-hidden
-        className="mt-1 size-4 shrink-0 rounded-full"
-        style={{ backgroundColor: MUSCLE_COLORS[kind] }}
-      />
-      <div>
-        <dt className="font-medium">{t(`animation.${kind}`)}</dt>
-        <dd className="text-stone-600">
-          {muscles[kind].map((muscle) => t(`animation.muscles.${muscle}`)).join(', ')}
-        </dd>
-      </div>
+    <div className="relative ps-6">
+      <dt className="font-medium">
+        <span
+          aria-hidden
+          className="absolute start-0 top-1 size-4 rounded-full"
+          style={{ backgroundColor: MUSCLE_COLORS[kind] }}
+        />
+        {t(`animation.${kind}`)}
+      </dt>
+      <dd className="text-stone-600">
+        {muscles[kind].map((muscle) => t(`animation.muscles.${muscle}`)).join(', ')}
+      </dd>
     </div>
   );
 }

@@ -5,12 +5,13 @@ import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { SelectField, TextAreaField, TextField } from '@/components/TextField';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
+import { LazyAnimation } from '@/features/animations/LazyAnimation';
 import { useForm } from '@/lib/useForm';
 import { validators, type Validator } from '@/lib/validation';
 import { normalizeUrl, youTubeId } from '@/lib/youtube';
-import type { Exercise, MuscleGroup } from '@/types/models';
+import type { Equipment, Exercise, MuscleGroup } from '@/types/models';
 import { useSaveExercise } from './api';
-import { MUSCLE_GROUPS } from './filterExercises';
+import { DIFFICULTIES, EQUIPMENT, MUSCLE_GROUPS } from './filterExercises';
 
 const optionalUrl: Validator = (value) =>
   !value.trim() || normalizeUrl(value) ? undefined : { key: 'errors.invalidUrl' };
@@ -32,6 +33,8 @@ export function ExerciseDialog({ exercise, onClose }: ExerciseDialogProps) {
       name_he: validators.required,
       name_en: validators.none,
       muscle_group: validators.required,
+      equipment: validators.required,
+      difficulty: validators.required,
       video_url: optionalUrl,
       description: validators.none,
     },
@@ -42,6 +45,8 @@ export function ExerciseDialog({ exercise, onClose }: ExerciseDialogProps) {
           name_he: values.name_he.trim(),
           name_en: values.name_en.trim() || null,
           muscle_group: values.muscle_group as MuscleGroup,
+          equipment: values.equipment as Equipment,
+          difficulty: Number(values.difficulty),
           video_url: normalizeUrl(values.video_url),
           description: values.description.trim(),
         },
@@ -51,6 +56,11 @@ export function ExerciseDialog({ exercise, onClose }: ExerciseDialogProps) {
 
   return (
     <Dialog title={t(exercise ? 'exercises.editTitle' : 'exercises.newTitle')} onClose={onClose}>
+      {exercise && (
+        <div className="mb-5 empty:hidden">
+          <LazyAnimation name={exercise.animation} />
+        </div>
+      )}
       <form onSubmit={form.onSubmit} noValidate className="space-y-5">
         <TextField
           label={t('exercises.nameHe')}
@@ -76,6 +86,28 @@ export function ExerciseDialog({ exercise, onClose }: ExerciseDialogProps) {
           {MUSCLE_GROUPS.map((group) => (
             <option key={group} value={group}>
               {t(`muscleGroups.${group}`)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={t('exercises.equipment')}
+          defaultValue={exercise?.equipment ?? 'barbell'}
+          {...form.fieldProps('equipment')}
+        >
+          {EQUIPMENT.map((equipment) => (
+            <option key={equipment} value={equipment}>
+              {t(`equipment.${equipment}`)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={t('exercises.difficulty')}
+          defaultValue={exercise?.difficulty ?? 3}
+          {...form.fieldProps('difficulty')}
+        >
+          {DIFFICULTIES.map((level) => (
+            <option key={level} value={level}>
+              {t(`exercises.difficultyLevels.${level}`)}
             </option>
           ))}
         </SelectField>

@@ -129,7 +129,7 @@ describe('admin', () => {
     await db.as(admin, `select admin_set_active($1, false)`, [dana]);
     expect(await db.as(dana, `select 1 from exercises`)).toEqual([]);
     await db.as(admin, `select admin_set_active($1, true)`, [dana]);
-    expect(await db.as(dana, `select 1 from exercises`)).toHaveLength(1);
+    expect(await db.as(dana, `select 1 from exercises where animation is null`)).toHaveLength(1);
     await expect(db.as(admin, `select admin_set_active($1, false)`, [admin])).rejects.toThrow(
       'user_not_found',
     );
@@ -181,11 +181,10 @@ describe('moving a client', () => {
     for (const coach of [dana, avi, dana]) {
       await db.as(admin, `select admin_move_client($1, $2)`, [noa, coach]);
     }
-    expect(await db.as(dana, `select name_he from exercises order by 1`)).toEqual([
-      { name_he: 'מתח' },
-      { name_he: 'סקוואט' },
-    ]);
-    expect(await db.as(avi, `select 1 from exercises`)).toHaveLength(2);
+    expect(
+      await db.as(dana, `select name_he from exercises where animation is null order by 1`),
+    ).toEqual([{ name_he: 'מתח' }, { name_he: 'סקוואט' }]);
+    expect(await db.as(avi, `select 1 from exercises where animation is null`)).toHaveLength(2);
     expect(await planWithNames(noa)).toHaveLength(2);
   });
 });

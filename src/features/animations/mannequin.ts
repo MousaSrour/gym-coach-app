@@ -1,43 +1,10 @@
 import { Group, Matrix4, Mesh, MeshStandardMaterial, Vector3, type BufferGeometry } from 'three';
-import { bendLimb } from './limb';
-import { loft, type Ring } from './loft';
+import { loft, RING_POINTS, type Ring } from './loft';
 import * as muscleMaps from './muscles';
 import type { MuscleMap, WorkedMuscles } from './muscles';
+import type { Skeleton } from './skeleton';
 
-/** Body measurements in metres, for a person of about 1.75 m. */
-export const BODY = {
-  thigh: 0.43,
-  shin: 0.42,
-  ankleHeight: 0.085,
-  hipWidth: 0.095,
-  torso: 0.5,
-  shoulderWidth: 0.185,
-  upperArm: 0.29,
-  forearm: 0.25,
-} as const;
-
-const SIDES = [1, -1] as const;
-type Side = (typeof SIDES)[number];
-
-/** Where the body is at one moment. Arms and legs follow from where hands and feet are. */
-export interface Pose {
-  /** The middle between the hip joints. */
-  hips: Vector3;
-  /** How far the straight back leans forward, in radians. */
-  lean: number;
-  /** How far the head tilts back compared with the torso, in radians. */
-  headBack: number;
-  /** For the left side (x > 0); the right side mirrors it. */
-  ankle: Vector3;
-  toesOut: number;
-  kneeDirection: Vector3;
-  wrist: Vector3;
-  elbowDirection: Vector3;
-  /** Which way the fingers continue from the wrist. */
-  handDirection: Vector3;
-}
-
-const mirror = (vector: Vector3, side: Side) => new Vector3(vector.x * side, vector.y, vector.z);
+type Side = 1 | -1;
 
 const TORSO: Ring[] = [
   [-0.062, 0.085, 0.06, 0.085],
@@ -114,13 +81,8 @@ const FOOT: Ring[] = [
   [0.175, 0.044, -0.006, 0.04],
 ];
 
-/** Points on the body that helper lines can be drawn to. */
-export interface Landmarks {
-  knees: Vector3[];
-  toes: Vector3[];
-  /** The top and bottom of the back. */
-  back: [Vector3, Vector3];
-}
+/** The axis of the foot runs this far below the ankle joint. */
+const FOOT_DROP = 0.043;
 
 /** Puts a part at `from`, pointing along `direction` with its front towards `front`. */
 function place(part: Mesh, from: Vector3, direction: Vector3, front: Vector3): void {
@@ -136,7 +98,9 @@ export class Mannequin {
   readonly object = new Group();
   private readonly material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
   private readonly worked: WorkedMuscles;
-  private readonly torso: Mesh;
+  private readonly torso: Mesh<BufferGeometry>;
+  /** The straight torso, from which every bent one is calculated. */
+  private readonly straight: { positions: Float32Array; normals: Float32Array };
   private readonly neck: Mesh;
   private readonly head: Mesh;
   private readonly sides;
@@ -144,80 +108,54 @@ export class Mannequin {
   constructor(worked: WorkedMuscles) {
     this.worked = worked;
     this.torso = this.part(TORSO, muscleMaps.torso, 1, { squareness: 2.5, roundness: 0.15 });
+    this.torso.frustumCulled = false;
+    const { position, normal } = this.torso.geometry.attributes;
+    this.straight = {
+      positions: Float32Array.from(position!.array),
+      normals: Float32Array.from(normal!.array),
+    };
     this.neck = this.part(NECK, muscleMaps.none);
     this.head = this.part(HEAD, muscleMaps.none, 1, { roundness: 0.2 });
-    this.sides = SIDES.map((side) => {
+    this.sides = ([1, -1] as const).map((side) => {
       // A limb hangs down, which turns its own x direction around.
       const outward = side === 1 ? -1 : 1;
       return {
-        side,
         thigh: this.part(THIGH, muscleMaps.thigh, outward),
         shin: this.part(SHIN, muscleMaps.shin, outward),
         foot: this.part(FOOT, muscleMaps.none, 1, { squareness: 2.6 }),
         upperArm: this.part(UPPER_ARM, muscleMaps.upperArm, outward),
-        forearm: this.part(FOREARM, muscleMaps.none),
+        forearm: this.part(FOREARM, muscleMaps.forearm),
         hand: this.part(HAND, muscleMaps.none),
       };
     });
   }
 
-  setPose(pose: Pose): Landmarks {
-    const landmarks: Landmarks = { knees: [], toes: [], back: [new Vector3(), new Vector3()] };
-    const up = new Vector3(0, Math.cos(pose.lean), Math.sin(pose.lean));
-    const forward = new Vector3(0, -Math.sin(pose.lean), Math.cos(pose.lean));
-    const onTorso = (x: number, height: number, depth: number) =>
-      pose.hips
-        .clone()
-        .add(new Vector3(x, 0, 0))
-        .addScaledVector(up, height)
-        .addScaledVector(forward, depth);
+  show({ spine, look, arms, legs }: Skeleton): void {
+    this.bendTorso(spine);
 
-    place(this.torso, pose.hips, up, forward);
-    landmarks.back = [onTorso(0, 0.49, -0.15), onTorso(0, 0.02, -0.17)];
+    const collar = spine(0.55);
+    const headUp = collar.up.clone().applyAxisAngle(collar.side, -look);
+    const headForward = collar.forward.clone().applyAxisAngle(collar.side, -look);
+    const neckUp = collar.up.clone().add(headUp).normalize();
+    place(this.neck, collar.origin, neckUp, headForward);
+    const headStart = collar.origin
+      .clone()
+      .addScaledVector(neckUp, 0.18)
+      .addScaledVector(headForward, 0.018);
+    place(this.head, headStart, headUp, headForward);
 
-    const headLean = pose.lean - pose.headBack;
-    const headUp = new Vector3(0, Math.cos(headLean), Math.sin(headLean));
-    const headForward = new Vector3(0, -Math.sin(headLean), Math.cos(headLean));
-    const neckUp = up.clone().add(headUp);
-    const neckStart = onTorso(0, 0.55, -0.004);
-    place(this.neck, neckStart, neckUp, headForward);
-    const headStart = neckStart.clone().addScaledVector(neckUp.normalize(), 0.18);
-    place(this.head, headStart.addScaledVector(headForward, 0.018), headUp, headForward);
+    this.sides.forEach(({ thigh, shin, foot, upperArm, forearm, hand }, i) => {
+      const leg = legs[i]!;
+      place(thigh, leg.start, leg.joint.clone().sub(leg.start), leg.upperFront);
+      place(shin, leg.joint, leg.end.clone().sub(leg.joint), leg.lowerFront);
+      const footStart = leg.end.clone().addScaledVector(leg.instep, -FOOT_DROP);
+      place(foot, footStart, leg.toes, leg.instep);
 
-    for (const { side, thigh, shin, foot, upperArm, forearm, hand } of this.sides) {
-      const hip = onTorso(side * BODY.hipWidth, 0, 0);
-      const leg = bendLimb(
-        hip,
-        mirror(pose.ankle, side),
-        mirror(pose.kneeDirection, side),
-        BODY.thigh,
-        BODY.shin,
-      );
-      const thighDirection = leg.joint.clone().sub(hip);
-      const shinDirection = leg.end.clone().sub(leg.joint);
-      place(thigh, hip, thighDirection, leg.hinge.clone().cross(thighDirection));
-      place(shin, leg.joint, shinDirection, leg.hinge.clone().cross(shinDirection));
-      const toes = new Vector3(side * Math.sin(pose.toesOut), 0, Math.cos(pose.toesOut));
-      place(foot, leg.end.clone().setY(0.042), toes, new Vector3(0, 1, 0));
-      landmarks.knees.push(leg.joint);
-      landmarks.toes.push(leg.end.clone().setY(0.05).addScaledVector(toes, 0.19));
-
-      const shoulder = onTorso(side * BODY.shoulderWidth, BODY.torso - 0.045, -0.005);
-      const arm = bendLimb(
-        shoulder,
-        mirror(pose.wrist, side),
-        mirror(pose.elbowDirection, side),
-        BODY.upperArm,
-        BODY.forearm,
-      );
-      const armDirection = arm.joint.clone().sub(shoulder);
-      const forearmDirection = arm.end.clone().sub(arm.joint);
-      // An elbow points backwards where a knee points forwards.
-      place(upperArm, shoulder, armDirection, armDirection.clone().cross(arm.hinge));
-      place(forearm, arm.joint, forearmDirection, forearmDirection.clone().cross(arm.hinge));
-      place(hand, arm.end, mirror(pose.handDirection, side), forward);
-    }
-    return landmarks;
+      const arm = arms[i]!;
+      place(upperArm, arm.start, arm.joint.clone().sub(arm.start), arm.upperFront);
+      place(forearm, arm.joint, arm.end.clone().sub(arm.joint), arm.lowerFront);
+      place(hand, arm.end, arm.hand, arm.palm);
+    });
   }
 
   dispose(): void {
@@ -227,12 +165,35 @@ export class Mannequin {
     this.material.dispose();
   }
 
+  /** Moves every ring of the torso to its place along the curve of the spine. */
+  private bendTorso(spine: Skeleton['spine']): void {
+    const { positions, normals } = this.straight;
+    const { position, normal } = this.torso.geometry.attributes;
+    const point = new Vector3();
+    for (let i = 0; i < positions.length / 3; i += RING_POINTS) {
+      const { origin, side, up, forward } = spine(positions[i * 3 + 1]!);
+      for (let j = i; j < i + RING_POINTS; j++) {
+        const [x, z] = [positions[j * 3]!, positions[j * 3 + 2]!];
+        point.copy(origin).addScaledVector(side, x).addScaledVector(forward, z);
+        position!.setXYZ(j, point.x, point.y, point.z);
+        point
+          .set(0, 0, 0)
+          .addScaledVector(side, normals[j * 3]!)
+          .addScaledVector(up, normals[j * 3 + 1]!)
+          .addScaledVector(forward, normals[j * 3 + 2]!);
+        normal!.setXYZ(j, point.x, point.y, point.z);
+      }
+    }
+    position!.needsUpdate = true;
+    normal!.needsUpdate = true;
+  }
+
   private part(
     rings: Ring[],
     muscles: MuscleMap,
     outward: Side = 1,
     shape: { squareness?: number; roundness?: number } = {},
-  ): Mesh {
+  ): Mesh<BufferGeometry> {
     const geometry = loft({ rings, muscles, worked: this.worked, outward, ...shape });
     const part = new Mesh(geometry, this.material);
     part.castShadow = true;

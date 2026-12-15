@@ -9,10 +9,13 @@ export type Database = {
     Tables: {
       exercises: {
         Row: {
+          animation: string | null;
           archived_at: string | null;
           coach_id: string;
           created_at: string;
           description: string;
+          difficulty: number;
+          equipment: Database['public']['Enums']['equipment'];
           id: string;
           muscle_group: Database['public']['Enums']['muscle_group'];
           name_en: string | null;
@@ -20,10 +23,13 @@ export type Database = {
           video_url: string | null;
         };
         Insert: {
+          animation?: string | null;
           archived_at?: string | null;
           coach_id?: string;
           created_at?: string;
           description?: string;
+          difficulty?: number;
+          equipment?: Database['public']['Enums']['equipment'];
           id?: string;
           muscle_group?: Database['public']['Enums']['muscle_group'];
           name_en?: string | null;
@@ -31,10 +37,13 @@ export type Database = {
           video_url?: string | null;
         };
         Update: {
+          animation?: string | null;
           archived_at?: string | null;
           coach_id?: string;
           created_at?: string;
           description?: string;
+          difficulty?: number;
+          equipment?: Database['public']['Enums']['equipment'];
           id?: string;
           muscle_group?: Database['public']['Enums']['muscle_group'];
           name_en?: string | null;
@@ -394,6 +403,16 @@ export type Database = {
       };
     };
     Enums: {
+      equipment:
+        | 'bodyweight'
+        | 'barbell'
+        | 'dumbbell'
+        | 'machine'
+        | 'cable'
+        | 'band'
+        | 'stability_ball'
+        | 'medicine_ball'
+        | 'other';
       muscle_group:
         | 'chest'
         | 'back'

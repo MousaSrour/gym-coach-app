@@ -24,3 +24,6 @@ if (!('showModal' in HTMLDialogElement.prototype)) {
     },
   });
 }
+
+// jsdom has no media queries: nobody in the tests asks for reduced motion.
+Object.assign(window, { matchMedia: () => ({ matches: false }) });

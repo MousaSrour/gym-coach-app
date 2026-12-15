@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ANIMATION_NAMES } from '../../src/features/animations/names';
 import { TestDb } from './harness';
 
 let db: TestDb;
@@ -143,7 +144,15 @@ describe('coach', () => {
   it('sees only their own clients, exercises and plans', async () => {
     const profiles = await db.as<{ id: string }>(coachB, `select id from profiles`);
     expect(profiles.map((p) => p.id).sort()).toEqual([coachB, clientB].sort());
-    expect(await db.as(coachB, `select id from exercises`)).toEqual([{ id: coachBExercise }]);
+    expect(await db.as(coachB, `select id from exercises where animation is null`)).toEqual([
+      { id: coachBExercise },
+    ]);
+    const [others] = await db.as<{ count: number }>(
+      coachB,
+      `select count(*)::int from exercises where coach_id <> $1`,
+      [coachB],
+    );
+    expect(others!.count).toBe(0);
     expect(await db.as(coachB, `select id from plan_days`)).toEqual([]);
     expect(await db.as(coachB, `select id from plan_exercises`)).toEqual([]);
   });
@@ -384,12 +393,41 @@ describe('constraints', () => {
   });
 });
 
-it('seed adds the sample exercises once', async () => {
-  const count = async () =>
-    (await db.as(coachB, `select id from exercises where name_en is not null`)).length;
-  await db.seed();
-  const first = await count();
-  expect(first).toBeGreaterThan(20);
-  await db.seed();
-  expect(await count()).toBe(first);
+describe('exercise library', () => {
+  const library = (coachId: string) =>
+    db.as<{ id: string; name_en: string; difficulty: number }>(
+      coachId,
+      `select id, name_en, difficulty from exercises where animation is not null order by name_en`,
+    );
+
+  it('gives every coach a copy of their own', async () => {
+    expect(await library(coachA)).toHaveLength(120);
+    expect(await library(coachB)).toHaveLength(120);
+    const [first] = await library(coachA);
+    await db.as(coachA, `update exercises set difficulty = 5 where id = $1`, [first!.id]);
+    expect((await library(coachA))[0]!.difficulty).toBe(5);
+    expect((await library(coachB))[0]!.difficulty).toBe(first!.difficulty);
+  });
+
+  it('gives clients nothing', async () => {
+    expect(await db.admin(`select 1 from exercises where coach_id = $1`, [clientA])).toEqual([]);
+  });
+
+  it('does not add exercises that the coach already has', async () => {
+    await db.admin(`select private.copy_library_to($1)`, [coachA]);
+    expect(await library(coachA)).toHaveLength(120);
+  });
+
+  it('contains every animation', async () => {
+    const names = (await db.admin(`select animation from private.exercise_library`)).map(
+      ({ animation }) => animation,
+    );
+    expect(names).toEqual(expect.arrayContaining([...ANIMATION_NAMES]));
+  });
+
+  it.each([0, 6])('rejects difficulty %i', async (difficulty) => {
+    await expect(
+      db.as(coachA, `insert into exercises (name_he, difficulty) values ('x', $1)`, [difficulty]),
+    ).rejects.toThrow(/difficulty/);
+  });
 });

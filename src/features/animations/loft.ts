@@ -9,7 +9,8 @@ const MAIN = new Color(MUSCLE_COLORS.main);
 const HELPING = new Color(MUSCLE_COLORS.helping);
 
 const RINGS = 44;
-const POINTS = 40;
+/** Every cross-section has this many points, one after the other. */
+export const RING_POINTS = 40;
 
 /** How many extra rings close each end with a dome. */
 const CAP = 8;
@@ -73,8 +74,8 @@ export function loft({
   const round = (value: number) => Math.sign(value) * Math.abs(value) ** (2 / squareness);
 
   all.forEach(([along, side, front, back], ring) => {
-    for (let i = 0; i < POINTS; i++) {
-      const angle = (i / POINTS) * 2 * Math.PI;
+    for (let i = 0; i < RING_POINTS; i++) {
+      const angle = (i / RING_POINTS) * 2 * Math.PI;
       const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
       positions.push(side * round(sin), along, (cos > 0 ? front : back) * round(cos));
 
@@ -94,9 +95,9 @@ export function loft({
       colors.push(color.r, color.g, color.b);
 
       if (ring === 0) continue;
-      const next = (i + 1) % POINTS;
-      const [a, b] = [(ring - 1) * POINTS + i, (ring - 1) * POINTS + next];
-      const [c, d] = [a + POINTS, b + POINTS];
+      const next = (i + 1) % RING_POINTS;
+      const [a, b] = [(ring - 1) * RING_POINTS + i, (ring - 1) * RING_POINTS + next];
+      const [c, d] = [a + RING_POINTS, b + RING_POINTS];
       faces.push(a, b, c, b, d, c);
     }
   });

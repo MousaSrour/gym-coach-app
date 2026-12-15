@@ -4,7 +4,6 @@ import {
   Color,
   CylinderGeometry,
   DirectionalLight,
-  Group,
   HemisphereLight,
   MathUtils,
   Mesh,
@@ -15,30 +14,11 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { Mannequin, type Landmarks } from './mannequin';
-import type { Camera, Guide, Motion, View } from './motion';
+import { Mannequin } from './mannequin';
+import { poseAt, type Camera, type Guide, type Motion, type Prop, type View } from './motion';
+import { middle, solve, type Skeleton } from './skeleton';
 
 const BACKGROUND = new Color('#f2f1ef');
-
-function createBarbell(): Group {
-  const barbell = new Group();
-  const steel = new MeshStandardMaterial({ color: '#8d9399', metalness: 0.7, roughness: 0.35 });
-  const rubber = new MeshStandardMaterial({ color: '#33383d', roughness: 0.7 });
-  const add = (radius: number, length: number, x: number, material: MeshStandardMaterial) => {
-    const mesh = new Mesh(new CylinderGeometry(radius, radius, length, 48), material);
-    mesh.rotation.z = Math.PI / 2;
-    mesh.position.x = x;
-    mesh.castShadow = true;
-    barbell.add(mesh);
-  };
-  add(0.014, 1.8, 0, steel);
-  for (const side of [1, -1]) {
-    add(0.15, 0.045, side * 0.72, rubber);
-    add(0.11, 0.035, side * 0.765, rubber);
-    add(0.026, 0.03, side * 0.8, steel);
-  }
-  return barbell;
-}
 
 /** A thin green line between two points. */
 class GuideLine {
@@ -62,7 +42,7 @@ export class Stage {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(30, 1, 0.1, 20);
-  private readonly barbell = createBarbell();
+  private readonly props: Prop[];
   private readonly guides = [new GuideLine(), new GuideLine()];
   private readonly motion: Motion;
   private readonly mannequin: Mannequin;
@@ -72,6 +52,7 @@ export class Stage {
   constructor(canvas: HTMLCanvasElement, motion: Motion) {
     this.motion = motion;
     this.mannequin = new Mannequin(motion.muscles);
+    this.props = motion.props();
     this.renderer = new WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -88,14 +69,15 @@ export class Stage {
     const sky = new HemisphereLight('#ffffff', '#cfc8bf', 1.3);
 
     const floor = new Mesh(
-      new CircleGeometry(1.15, 64),
+      new CircleGeometry(1.35, 64),
       new MeshStandardMaterial({ color: '#e3e1dd', roughness: 1 }),
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
 
     this.scene.add(sun, back, sky, new AmbientLight('#ffffff', 0.3), floor);
-    this.scene.add(this.mannequin.object, this.barbell, ...this.guides.map(({ mesh }) => mesh));
+    this.scene.add(this.mannequin.object, ...this.guides.map(({ mesh }) => mesh));
+    for (const { object } of this.props) this.scene.add(object);
   }
 
   resize(width: number, height: number): void {
@@ -110,11 +92,12 @@ export class Stage {
    * (1 = jump there).
    */
   render(seconds: number, view: View, { turned = 0, glide = 1 } = {}): void {
-    const pose = this.motion.poseAt(seconds);
-    this.drawGuide(view.guide, this.mannequin.setPose(pose));
-    this.barbell.position.copy(pose.bar);
+    const body = solve(poseAt(this.motion, seconds));
+    this.mannequin.show(body);
+    for (const { follow } of this.props) follow?.(body);
+    this.drawGuide(view.guide, body);
 
-    const wanted = view.camera(pose);
+    const wanted = { ...view.camera, target: view.camera.target(body) };
     wanted.around += turned;
     const from = this.current ?? wanted;
     this.current = {
@@ -137,12 +120,24 @@ export class Stage {
     this.renderer.render(this.scene, this.camera);
   }
 
-  private drawGuide(guide: Guide | undefined, { knees, toes, back }: Landmarks): void {
-    this.guides.forEach((line, i) => {
-      line.mesh.visible = false;
-      if (guide === 'kneesOverToes') line.connect(knees[i]!, toes[i]!);
-      if (guide === 'straightBack' && i === 0) line.connect(...back);
-    });
+  private drawGuide(guide: Guide | undefined, { legs, spine, look }: Skeleton): void {
+    this.guides.forEach((line) => (line.mesh.visible = false));
+    const [first, second] = this.guides;
+    if (guide === 'kneesOverToes') {
+      first!.connect(legs[0].joint, legs[0].toeTip);
+      second!.connect(legs[1].joint, legs[1].toeTip);
+    }
+    const behind = (height: number, depth: number) => {
+      const { origin, forward } = spine(height);
+      return origin.addScaledVector(forward, -depth);
+    };
+    if (guide === 'straightBack') first!.connect(behind(0.49, 0.15), behind(0.02, 0.17));
+    if (guide === 'straightBody') {
+      // From the ankles to the head, through the middle of the body.
+      const { origin, up, side } = spine(0.55);
+      const head = origin.addScaledVector(up.applyAxisAngle(side, -look / 2), 0.2);
+      first!.connect(middle(legs.map(({ end }) => end)), head);
+    }
   }
 
   dispose(): void {

@@ -6,6 +6,8 @@ import { Icon } from '@/components/Icon';
 import { LoadError } from '@/components/LoadError';
 import { Spinner } from '@/components/Spinner';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
+import { LazyAnimation } from '@/features/animations/LazyAnimation';
+import { Difficulty } from '@/features/exercises/Difficulty';
 import { AddedBy } from '@/features/plans/AddedBy';
 import { PrescriptionTags } from '@/features/plans/PrescriptionTags';
 import { formatDate } from '@/lib/dates';
@@ -50,8 +52,17 @@ export function ExercisePage() {
         )}
         {t(`muscleGroups.${exercise.muscle_group}`)}
       </p>
+      <p className="text-stone-600">
+        {t(`equipment.${exercise.equipment}`)}
+        {' · '}
+        {t('exercises.difficulty')} <Difficulty level={exercise.difficulty} />
+      </p>
       <PrescriptionTags prescription={item} />
       <AddedBy coach={item.added_by_coach} />
+
+      <div className="mt-4 empty:hidden">
+        <LazyAnimation name={exercise.animation} />
+      </div>
 
       {exercise.video_url && (
         <div className="mt-4">
