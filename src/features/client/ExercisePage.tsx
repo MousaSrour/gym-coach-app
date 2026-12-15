@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { LoadError } from '@/components/LoadError';
 import { Spinner } from '@/components/Spinner';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
+import { AddedBy } from '@/features/plans/AddedBy';
 import { PrescriptionTags } from '@/features/plans/PrescriptionTags';
 import { formatDate } from '@/lib/dates';
 import { youTubeId } from '@/lib/youtube';
@@ -50,6 +51,7 @@ export function ExercisePage() {
         {t(`muscleGroups.${exercise.muscle_group}`)}
       </p>
       <PrescriptionTags prescription={item} />
+      <AddedBy coach={item.added_by_coach} />
 
       {exercise.video_url && (
         <div className="mt-4">

@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { ExerciseSummary } from '@/features/exercises/ExerciseSummary';
 import type { SetLog, SetRef, SetResult } from '@/features/logs/api';
 import { describeResult } from '@/features/logs/describeResult';
+import { AddedBy } from '@/features/plans/AddedBy';
 import type { PlanItem } from '@/features/plans/api';
 import { PrescriptionTags } from '@/features/plans/PrescriptionTags';
 
@@ -42,6 +43,7 @@ export function WorkoutItemCard({ item, date, logs, canLog, onLog }: WorkoutItem
         <Icon name="forward" />
       </Link>
       <PrescriptionTags prescription={item} />
+      <AddedBy coach={item.added_by_coach} />
       <div role="group" aria-label={t('client.setsOf', { name: item.exercise.name_he })}>
         <div className="mt-3 flex flex-wrap gap-2">
           {Array.from({ length: item.sets }, (_, index) => index + 1).map((setNumber) => {

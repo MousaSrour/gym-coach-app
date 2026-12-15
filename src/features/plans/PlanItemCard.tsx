@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/IconButton';
 import { ExerciseSummary } from '@/features/exercises/ExerciseSummary';
+import { useProfile } from '@/features/auth/authContext';
+import { AddedBy } from './AddedBy';
 import type { PlanItem } from './api';
 import { PrescriptionTags } from './PrescriptionTags';
 
@@ -24,11 +26,14 @@ export function PlanItemCard({
   onRemove,
 }: PlanItemCardProps) {
   const { t } = useTranslation();
+  const { id: ownId } = useProfile();
   const name = item.exercise.name_he;
   return (
     <li className="rounded-xl border border-stone-200 bg-white p-3">
       <ExerciseSummary exercise={item.exercise} />
       <PrescriptionTags prescription={item} />
+      {/* Worth mentioning only when the client came from another coach. */}
+      {item.added_by !== ownId && <AddedBy coach={item.added_by_coach} />}
       <div className="mt-2 flex items-center gap-1 border-t border-stone-100 pt-2">
         <IconButton
           icon="up"

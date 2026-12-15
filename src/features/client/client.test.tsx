@@ -25,6 +25,7 @@ const bench = {
   weight_kg: 60,
   rest_seconds: 90,
   notes: 'Slowly on the way down',
+  added_by_coach: { id: 'coach-1', full_name: 'Dana' },
   exercise: {
     id: 'bench',
     name_he: 'לחיצת חזה',
@@ -89,6 +90,7 @@ describe('today', () => {
     expect(screen.getByText('לחיצת חזה')).toBeInTheDocument();
     expect(screen.getByText(/8–12/)).toBeInTheDocument();
     expect(screen.getByText('Slowly on the way down')).toBeInTheDocument();
+    expect(screen.getAllByText('Dana')[0]!.parentElement).toHaveTextContent('Added by Dana');
     expect(screen.getByText('45 sec')).toBeInTheDocument();
     expect(screen.getByText('0 of 5 sets done')).toBeInTheDocument();
   });
