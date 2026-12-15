@@ -22,8 +22,8 @@ export function DayWorkout({ date }: { date: string }) {
   return (
     <>
       {day?.title && (
-        <h2 dir="auto" className="text-xl font-bold">
-          {day.title}
+        <h2 className="text-xl font-bold">
+          <bdi>{day.title}</bdi>
         </h2>
       )}
       {day?.notes && (

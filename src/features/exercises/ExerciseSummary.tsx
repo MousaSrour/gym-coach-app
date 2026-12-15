@@ -24,9 +24,9 @@ export function ExerciseSummary({ exercise }: { exercise: Summary }) {
         </span>
       )}
       <span className="min-w-0">
-        <bdi lang="he" className="block font-semibold">
-          {exercise.name_he}
-        </bdi>
+        <span className="block font-semibold">
+          <bdi lang="he">{exercise.name_he}</bdi>
+        </span>
         <span className="block text-sm text-stone-600">
           {exercise.name_en && (
             <>

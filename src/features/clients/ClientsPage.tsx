@@ -42,7 +42,9 @@ export function ClientsPage() {
                 className="flex min-h-16 items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 outline-brand-700 hover:bg-stone-100 focus-visible:outline-2"
               >
                 <span className="min-w-0">
-                  <bdi className="block truncate font-semibold">{client.full_name}</bdi>
+                  <span className="block truncate font-semibold">
+                    <bdi>{client.full_name}</bdi>
+                  </span>
                   {!client.is_active && (
                     <span className="text-sm text-red-700">{t('clients.paused')}</span>
                   )}
