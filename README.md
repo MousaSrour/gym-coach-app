@@ -3,8 +3,22 @@
 A mobile-first web app for a gym coach and their clients. The coach builds a weekly plan for each
 client; clients open it on their phone, watch how each exercise is done and tick off their sets.
 
-> **Status:** in development. Login, invites, the exercise library and the plan builder are done.
-> The client screens are next.
+> **Status:** in development. The coach and client features are done. Installing the app on a
+> phone, automated checks and deployment are next.
+
+## Features
+
+**Clients**
+
+- See today's workout right after logging in, or any day of this week and last week
+- Watch the exercise video and read how it is done
+- Tick each set, with the real reps, time and weight if they want; up to 7 days back
+
+**Coach**
+
+- Exercise library with YouTube videos, invites by link or WhatsApp
+- A weekly plan per client: sets, reps or time, weight, rest and notes; days can be copied
+- See what each client completed, week by week
 
 ## Tech stack
 
