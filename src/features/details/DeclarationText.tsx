@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { useToday } from '@/lib/useToday';
-import { declarationPoints } from './declaration';
+import { DECLARATION_POINTS } from './declaration';
 
-export function DeclarationText({ birthDate }: { birthDate: string }) {
+export function DeclarationText() {
   const { t } = useTranslation();
-  const today = useToday();
   return (
     <ol className="space-y-4">
-      {declarationPoints(birthDate, today).map((point, index) => (
+      {DECLARATION_POINTS.map((point, index) => (
         <li key={point}>
           <h3 className="font-bold">
             {index + 1}. {t(`details.declaration.${point}.title`)}

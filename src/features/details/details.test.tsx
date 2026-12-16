@@ -7,6 +7,7 @@ import { backend, resetBackend, signIn, supabase } from '@/test/fakeSupabase';
 import { renderApp } from '@/test/renderApp';
 import type { Profile } from '@/types/models';
 import { DECLARATION_VERSION } from './declaration';
+import { aboutFields } from './rules';
 
 vi.mock('@/lib/supabase', () => import('@/test/fakeSupabase'));
 
@@ -87,7 +88,6 @@ describe('a new client', () => {
     await next(user);
 
     expect(screen.getByRole('heading', { name: /I am responsible/ })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: /under 18/ })).not.toBeInTheDocument();
     const accept = screen.getByRole('checkbox', { name: /read and understood/ });
     expect(accept).not.toBeChecked();
     const finish = screen.getByRole('button', { name: 'Finish' });
@@ -226,11 +226,11 @@ describe('a client who answered', () => {
     expect(backend.tables.client_details).toMatchObject([{ injuries: 'Left knee' }]);
   });
 
-  it('under 18 also declares the consent of a parent', async () => {
-    backend.tables = { ...finishedSignIn('noa', { birth_date: '2009-12-16' }), client_weights: [] };
+  it('can read the accepted declaration again', async () => {
+    backend.tables = { ...finishedSignIn('noa'), client_weights: [] };
     const { user } = renderApp('/details');
     await user.click(await screen.findByText('Read the declaration'));
-    expect(screen.getByRole('heading', { name: /under 18/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /I am responsible/ })).toBeInTheDocument();
   });
 
   it('sees an error and keeps the form when saving fails', async () => {
@@ -293,4 +293,14 @@ it('keeps the declaration the same within one version', () => {
     he: he.details.declaration,
     en: en.details.declaration,
   }).toMatchSnapshot();
+});
+
+it.each([
+  ['2008-12-16', undefined],
+  ['2008-12-17', 'errors.adultsOnly'],
+  ['2026-01-01', 'errors.birthDate'],
+])('someone born on %s on 2026-12-16: %s', (birthDate, error) => {
+  vi.setSystemTime('2026-12-16T10:00:00Z');
+  expect(aboutFields.birth_date(birthDate)?.key).toBe(error);
+  vi.useRealTimers();
 });

@@ -152,7 +152,7 @@ All rules are enforced by the database, not only by the screens:
   a client reaches only their own plan and logs.
 - Answers about health are saved only with the client's consent. Only the client and their current
   coach can read them, and they are deleted together with the account.
-- Answers are saved only together with an accepted declaration. Each acceptance is kept with its date,
+- Clients must be 18 or older. Answers are saved only together with an accepted declaration. Each acceptance is kept with its date,
   the version of the text and a copy of the answers, and nobody can change it through the app.
 - An admin gets names, emails and an activity summary, but not plans, logged numbers or health
   answers, only whether the questions were answered. Every admin

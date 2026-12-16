@@ -6,10 +6,13 @@ import { HEALTH_TOPICS } from './questions';
 
 // What each step accepts. The database applies the same limits.
 
-/** Catches typing mistakes, such as the current year. */
+const MIN_AGE = 18;
+
 const birthDate: Validator = (value) => {
   const age = isDate(value) ? yearsBetween(value, todayInIsrael()) : -1;
-  return age >= 10 && age < 100 ? undefined : { key: 'errors.birthDate' };
+  // Under 10 is a typing mistake, such as the current year.
+  if (age < 10 || age >= 100) return { key: 'errors.birthDate' };
+  return age < MIN_AGE ? { key: 'errors.adultsOnly', min: MIN_AGE } : undefined;
 };
 
 /** For questions that are answered by picking something. */

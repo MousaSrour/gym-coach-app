@@ -12,7 +12,7 @@ export function DeclarationStep({ draft, fieldProps }: StepProps) {
     <>
       <p className="text-stone-600">{t('details.declarationIntro')}</p>
       <section className="rounded-xl border border-stone-200 bg-white p-4">
-        <DeclarationText birthDate={draft.birth_date ?? ''} />
+        <DeclarationText />
       </section>
       <div className="rounded-xl border border-brand-100 bg-brand-50 px-4 py-2">
         <CheckboxField

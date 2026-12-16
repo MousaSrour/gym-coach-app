@@ -1,5 +1,3 @@
-import { yearsBetween } from '@/lib/dates';
-
 /**
  * Change this whenever the meaning of the declaration changes (`details.declaration`
  * in the translations): every client is then asked to accept the new text. Old
@@ -7,7 +5,7 @@ import { yearsBetween } from '@/lib/dates';
  */
 export const DECLARATION_VERSION = '2026-12-16';
 
-const POINTS = [
+export const DECLARATION_POINTS = [
   'truth',
   'responsibility',
   'changes',
@@ -16,7 +14,3 @@ const POINTS = [
   'privacy',
   'rights',
 ] as const;
-
-/** The law asks for a parent's written consent until the age of 18. */
-export const declarationPoints = (birthDate: string, today: string) =>
-  yearsBetween(birthDate, today) < 18 ? ([...POINTS, 'minor'] as const) : POINTS;

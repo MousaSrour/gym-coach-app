@@ -144,6 +144,20 @@ describe('the declaration', () => {
 });
 
 describe('saving the answers', () => {
+  it('is only for clients aged 18 and over', async () => {
+    const [dates] = await db.admin(
+      `select (private.today() - interval '18 years')::date::text as adult,
+              (private.today() - interval '18 years' + interval '1 day')::date::text as minor`,
+    );
+    await expect(save(yossi, { birth_date: dates!.minor })).rejects.toThrow('adults_only');
+    expect(await details(yossi)).toEqual([]);
+    await save(yossi, { birth_date: dates!.adult });
+    expect(await details(yossi)).toHaveLength(1);
+    await db.admin(`delete from client_details where client_id = $1`, [yossi]);
+    await db.admin(`delete from client_weights where client_id = $1`, [yossi]);
+    await db.admin(`delete from client_declarations where client_id = $1`, [yossi]);
+  });
+
   it('is only for clients, and only through the function', async () => {
     await expect(save(dana)).rejects.toThrow(DENIED);
     await expect(save(admin)).rejects.toThrow(DENIED);

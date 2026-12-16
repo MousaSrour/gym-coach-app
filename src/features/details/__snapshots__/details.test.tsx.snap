@@ -15,10 +15,6 @@ exports[`keeps the declaration the same within one version 1`] = `
       "body": "The plan, demonstrations and information in the app are not medical advice and do not replace an examination by a doctor. If I reported a medical problem, or if I am in doubt, I will get a doctor's approval before I start training. If I feel chest pain, dizziness, unusual shortness of breath or unusual pain, I will stop training at once and get medical help.",
       "title": "The app is not medical advice",
     },
-    "minor": {
-      "body": "One of my parents or my guardian read the questions and this declaration with me and agrees to my training. Before my first workout I will give my coach a written consent, signed by my parent or guardian.",
-      "title": "Clients under 18",
-    },
     "privacy": {
       "body": "My details are saved to build and follow my training plan, and are shown to my coach. The operator of the app also has technical access to the system that stores them. A copy of my answers is kept with this declaration, as a record of what I declared. I have the right to see my details and to ask for them to be corrected or deleted, under the Israeli Protection of Privacy Law, 1981.",
       "title": "How my details are used",
@@ -48,10 +44,6 @@ exports[`keeps the declaration the same within one version 1`] = `
     "medical": {
       "body": "התוכנית, ההדגמות והמידע באפליקציה אינם ייעוץ רפואי ואינם מחליפים בדיקה של רופא. אם דיווחתי על בעיה רפואית, או אם יש לי ספק, אקבל אישור מרופא לפני תחילת האימונים. אם ארגיש כאב בחזה, סחרחורת, קוצר נשימה חריג או כאב חריג, אפסיק מיד להתאמן ואפנה לקבלת עזרה רפואית.",
       "title": "האפליקציה אינה ייעוץ רפואי",
-    },
-    "minor": {
-      "body": "אחד מהוריי או האפוטרופוס שלי קרא איתי את השאלות ואת ההצהרה ומסכים לאימונים שלי. לפני האימון הראשון אמסור למאמן הסכמה בכתב, חתומה בידי ההורה או האפוטרופוס.",
-      "title": "מתאמנים מתחת לגיל 18",
     },
     "privacy": {
       "body": "הפרטים נשמרים כדי לבנות לי תוכנית אימונים ולעקוב אחריה, והם מוצגים למאמן שלי. גם למפעיל האפליקציה יש גישה טכנית למערכת שבה הם נשמרים. עותק של התשובות נשמר יחד עם ההצהרה הזו, כתיעוד של מה שהצהרתי. יש לי זכות לעיין בפרטים ולבקש לתקן או למחוק אותם, לפי חוק הגנת הפרטיות, התשמ״א-1981.",

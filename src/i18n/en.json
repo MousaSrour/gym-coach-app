@@ -82,7 +82,8 @@
     "birthDate": "Check the date of birth",
     "consentRequired": "We need your consent to continue",
     "chooseOne": "Choose one of the options",
-    "declarationRequired": "Accept the declaration to finish"
+    "declarationRequired": "Accept the declaration to finish",
+    "adultsOnly": "The app is only for people aged {{min}} and over"
   },
   "client": {
     "greeting": "Hello, {{name}}",
@@ -475,10 +476,6 @@
       "rights": {
         "title": "My rights are kept",
         "body": "This declaration does not release the coach, the gym or the operator of the app from any responsibility they have by law, and does not take away any of my legal rights."
-      },
-      "minor": {
-        "title": "Clients under 18",
-        "body": "One of my parents or my guardian read the questions and this declaration with me and agrees to my training. Before my first workout I will give my coach a written consent, signed by my parent or guardian."
       }
     }
   }

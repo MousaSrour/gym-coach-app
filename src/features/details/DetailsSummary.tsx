@@ -71,7 +71,7 @@ export function DetailsSummary({ answers }: { answers: ClientAnswers }) {
             {t('details.declarationRead')}
           </summary>
           <div className="px-4 pb-4">
-            <DeclarationText birthDate={details.birth_date} />
+            <DeclarationText />
           </div>
         </details>
       )}
