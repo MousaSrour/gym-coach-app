@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { LoadError } from '@/components/LoadError';
 import { Spinner } from '@/components/Spinner';
 import { useCoachClient } from '@/features/clients/coachClient';
+import { HealthNotice } from '@/features/details/HealthNotice';
 import { WEEKDAYS, weekdayInIsrael } from '@/lib/weekdays';
 import { usePlan } from './api';
 import { DayEditor } from './DayEditor';
@@ -29,6 +30,7 @@ export function PlanPage() {
 
   return (
     <>
+      <HealthNotice clientId={client.id} />
       <DayPicker days={plan.data} selected={selectedDay} onSelect={selectDay} />
       <DayEditor
         // A fresh editor per day, so no dialog or error carries over.

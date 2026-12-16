@@ -77,6 +77,7 @@ function ClientList({ people }: { people: Person[] }) {
                   {t('admin.coach')}:{' '}
                   <bdi>{coaches.find(({ id }) => id === client.coach_id)?.full_name}</bdi>
                 </>,
+                t(client.has_details ? 'admin.hasDetails' : 'admin.noDetails'),
                 client.training_days > 0
                   ? t('admin.trainingDays', { count: client.training_days })
                   : t('admin.noPlan'),

@@ -10,7 +10,7 @@ import type { Language } from '@/i18n/languages';
 
 export interface NavItem {
   to: string;
-  label: `nav.${'clients' | 'coaches' | 'exercises' | 'overview' | 'today' | 'week'}`;
+  label: `nav.${'clients' | 'coaches' | 'details' | 'exercises' | 'overview' | 'today' | 'week'}`;
   icon: IconName;
   /** Only highlighted on this exact page, not on the pages below it. */
   end?: boolean;

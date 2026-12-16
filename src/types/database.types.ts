@@ -7,6 +7,94 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      client_details: {
+        Row: {
+          allergies: string;
+          birth_date: string;
+          client_id: string;
+          conditions: string;
+          days_per_week: number;
+          disabilities: string;
+          experience: Database['public']['Enums']['training_experience'];
+          goal: Database['public']['Enums']['training_goal'];
+          health_consent_at: string;
+          height_cm: number;
+          home_equipment: string;
+          injuries: string;
+          other_notes: string;
+          place: Database['public']['Enums']['training_place'];
+          updated_at: string;
+        };
+        Insert: {
+          allergies?: string;
+          birth_date: string;
+          client_id: string;
+          conditions?: string;
+          days_per_week: number;
+          disabilities?: string;
+          experience: Database['public']['Enums']['training_experience'];
+          goal: Database['public']['Enums']['training_goal'];
+          health_consent_at?: string;
+          height_cm: number;
+          home_equipment?: string;
+          injuries?: string;
+          other_notes?: string;
+          place: Database['public']['Enums']['training_place'];
+          updated_at?: string;
+        };
+        Update: {
+          allergies?: string;
+          birth_date?: string;
+          client_id?: string;
+          conditions?: string;
+          days_per_week?: number;
+          disabilities?: string;
+          experience?: Database['public']['Enums']['training_experience'];
+          goal?: Database['public']['Enums']['training_goal'];
+          health_consent_at?: string;
+          height_cm?: number;
+          home_equipment?: string;
+          injuries?: string;
+          other_notes?: string;
+          place?: Database['public']['Enums']['training_place'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_details_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      client_weights: {
+        Row: {
+          client_id: string;
+          measured_on: string;
+          weight_kg: number;
+        };
+        Insert: {
+          client_id: string;
+          measured_on: string;
+          weight_kg: number;
+        };
+        Update: {
+          client_id?: string;
+          measured_on?: string;
+          weight_kg?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_weights_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       exercises: {
         Row: {
           animation: string | null;
@@ -352,6 +440,7 @@ export type Database = {
           created_at: string;
           email: string;
           full_name: string;
+          has_details: boolean;
           id: string;
           is_active: boolean;
           last_workout_on: string;
@@ -397,6 +486,25 @@ export type Database = {
         Args: { p_ids: string[]; p_plan_day_id: string };
         Returns: undefined;
       };
+      save_my_details: {
+        Args: {
+          p_allergies: string;
+          p_birth_date: string;
+          p_conditions: string;
+          p_days_per_week: number;
+          p_disabilities: string;
+          p_experience: Database['public']['Enums']['training_experience'];
+          p_goal: Database['public']['Enums']['training_goal'];
+          p_health_consent: boolean;
+          p_height_cm: number;
+          p_home_equipment: string;
+          p_injuries: string;
+          p_other_notes: string;
+          p_place: Database['public']['Enums']['training_place'];
+          p_weight_kg: number;
+        };
+        Returns: undefined;
+      };
       set_client_active: {
         Args: { p_client_id: string; p_is_active: boolean };
         Returns: undefined;
@@ -425,6 +533,9 @@ export type Database = {
         | 'cardio'
         | 'full_body'
         | 'other';
+      training_experience: 'none' | 'under_a_year' | 'over_a_year';
+      training_goal: 'lose_weight' | 'build_muscle' | 'get_stronger' | 'get_fitter' | 'other';
+      training_place: 'gym' | 'home' | 'both';
       user_role: 'coach' | 'client' | 'admin';
     };
     CompositeTypes: {

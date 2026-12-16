@@ -1,0 +1,234 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answeredDetails } from '@/test/clientAnswers';
+import { backend, resetBackend, signIn, supabase } from '@/test/fakeSupabase';
+import { renderApp } from '@/test/renderApp';
+import type { Profile } from '@/types/models';
+
+vi.mock('@/lib/supabase', () => import('@/test/fakeSupabase'));
+
+const coach = {
+  id: 'coach-1',
+  role: 'coach',
+  full_name: 'Dana',
+  coach_id: null,
+  is_active: true,
+  locale: 'en',
+} as Profile;
+const noa: Profile = {
+  ...coach,
+  id: 'noa',
+  role: 'client',
+  full_name: 'Noa',
+  coach_id: coach.id,
+};
+
+beforeEach(() => {
+  resetBackend();
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') });
+  vi.stubGlobal('scrollTo', vi.fn());
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+type User = ReturnType<typeof renderApp>['user'];
+const next = (user: User) => user.click(screen.getByRole('button', { name: 'Continue' }));
+const pick = (user: User, question: string, answer: string) =>
+  user.click(
+    within(screen.getByRole('group', { name: question })).getByRole('radio', { name: answer }),
+  );
+
+async function fillAbout(user: User) {
+  await user.type(await screen.findByLabelText('Date of birth'), '1990-05-17');
+  await user.type(screen.getByLabelText('Height (cm)'), '168');
+  await user.type(screen.getByLabelText('Weight (kg)'), '62.5');
+  await next(user);
+}
+
+async function fillTraining(user: User) {
+  await pick(user, 'What is your main goal?', 'Get stronger');
+  await pick(user, 'How much have you trained before?', 'Up to a year');
+  await user.selectOptions(screen.getByLabelText(/How many days a week/), '3');
+  await pick(user, 'Where will you train?', 'At the gym and at home');
+  await user.type(screen.getByLabelText(/What equipment/), 'Dumbbells');
+  await next(user);
+}
+
+describe('a new client', () => {
+  beforeEach(() => signIn(noa));
+
+  it.each(['/', '/week', '/details'])('answers the questions before opening %s', async (path) => {
+    const { router } = renderApp(path);
+    expect(await screen.findByRole('heading', { name: 'Welcome, Noa!' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/welcome');
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
+  });
+
+  it('gets into the app after three steps', async () => {
+    const { user, router } = renderApp('/');
+    await fillAbout(user);
+    expect(screen.getByRole('heading', { name: 'Your training' })).toHaveFocus();
+    await fillTraining(user);
+
+    expect(screen.queryByRole('group', { name: 'Allergies' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox'));
+    await pick(user, 'Injuries or pain', 'None');
+    await pick(user, 'Medical conditions', 'None');
+    await pick(user, 'Disabilities or limited movement', 'None');
+    await pick(user, 'Allergies', 'Yes');
+    await user.type(screen.getByLabelText('Allergies: please describe'), 'Latex');
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+
+    expect(await screen.findByText('Hello, Noa')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+    expect(supabase.rpc).toHaveBeenCalledWith('save_my_details', {
+      p_birth_date: '1990-05-17',
+      p_height_cm: 168,
+      p_weight_kg: 62.5,
+      p_goal: 'get_stronger',
+      p_experience: 'under_a_year',
+      p_days_per_week: 3,
+      p_place: 'both',
+      p_home_equipment: 'Dumbbells',
+      p_injuries: '',
+      p_conditions: '',
+      p_disabilities: '',
+      p_allergies: 'Latex',
+      p_other_notes: '',
+      p_health_consent: true,
+    });
+  });
+
+  it('is told what is missing or impossible', async () => {
+    const { user } = renderApp('/');
+    await user.type(await screen.findByLabelText('Date of birth'), '2026-01-01');
+    await user.type(screen.getByLabelText('Height (cm)'), '1.7');
+    await next(user);
+    expect(screen.getByText('Check the date of birth')).toBeInTheDocument();
+    expect(screen.getByText('Enter a whole number between 80 and 250')).toBeInTheDocument();
+    expect(screen.getByText('This field is required')).toBeInTheDocument();
+    expect(screen.getByLabelText('Date of birth')).toHaveFocus();
+  });
+
+  it('cannot finish without consent or with an unexplained health issue', async () => {
+    const { user } = renderApp('/');
+    await fillAbout(user);
+    await fillTraining(user);
+    const finish = () => user.click(screen.getByRole('button', { name: 'Finish' }));
+    await next(user);
+    expect(screen.getByText('We need your consent to continue')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox'));
+    for (const topic of [
+      'Injuries or pain',
+      'Medical conditions',
+      'Disabilities or limited movement',
+    ])
+      await pick(user, topic, 'None');
+    await finish();
+    expect(screen.getByText('Choose one of the options')).toBeInTheDocument();
+
+    await pick(user, 'Allergies', 'Yes');
+    await finish();
+    expect(screen.getByLabelText('Allergies: please describe')).toHaveFocus();
+
+    // Taking the consent back hides the questions again.
+    await user.click(screen.getByRole('checkbox'));
+    expect(screen.queryByRole('group', { name: 'Allergies' })).not.toBeInTheDocument();
+    await next(user);
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it('keeps the answers when going back, also unfinished ones', async () => {
+    const { user } = renderApp('/');
+    await fillAbout(user);
+    await pick(user, 'What is your main goal?', 'Lose weight');
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByLabelText('Height (cm)')).toHaveValue(168);
+    await next(user);
+    expect(screen.getByRole('radio', { name: 'Lose weight' })).toBeChecked();
+  });
+});
+
+describe('a client who answered', () => {
+  beforeEach(() => {
+    backend.tables = {
+      client_details: [answeredDetails('noa', { injuries: 'Left knee' })],
+      client_weights: [{ client_id: 'noa', measured_on: '2026-12-01', weight_kg: 62.5 }],
+    };
+    signIn(noa);
+  });
+
+  it('is not asked again', async () => {
+    const { router } = renderApp('/welcome');
+    expect(await screen.findByText('Hello, Noa')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('can look at the answers and change them', async () => {
+    const { user, router } = renderApp('/details');
+    expect(await screen.findByText('Left knee')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Edit' }));
+    expect(screen.getByLabelText('Weight (kg)')).toHaveValue(62.5);
+    await next(user);
+    await next(user);
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    await pick(user, 'Injuries or pain', 'None');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/details'));
+    expect(screen.queryByText('Left knee')).not.toBeInTheDocument();
+  });
+
+  it('sees an error and keeps the form when saving fails', async () => {
+    const { user } = renderApp('/details/edit');
+    await screen.findByLabelText('Weight (kg)');
+    await next(user);
+    await next(user);
+    supabase.rpc.mockReturnValueOnce({
+      throwOnError: () => Promise.reject(new TypeError('Failed to fetch')),
+    });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach the server");
+    expect(screen.getByLabelText('Injuries or pain: please describe')).toHaveValue('Left knee');
+  });
+});
+
+describe('a coach', () => {
+  const client = (id: string, name: string) => ({ ...noa, id, full_name: name });
+
+  beforeEach(() => {
+    backend.tables = {
+      profiles: [client('noa', 'Noa'), client('yossi', 'Yossi'), client('maya', 'Maya')],
+      client_details: [answeredDetails('noa', { allergies: 'Latex' }), answeredDetails('yossi')],
+      client_weights: [],
+      plan_days: [{ client_id: 'yossi', day_of_week: 2, items: [{ id: 'item' }] }],
+    };
+    signIn(coach);
+  });
+
+  it('sees in the list who needs attention', async () => {
+    renderApp('/coach/clients');
+    const row = async (name: RegExp) => await screen.findByRole('link', { name });
+    expect(await row(/^Noa/)).toHaveTextContent('Health noteWaiting for a plan');
+    expect((await row(/^Yossi/)).textContent).toBe('Yossi');
+    expect(await row(/^Maya/)).toHaveTextContent("Hasn't answered the questions yet");
+  });
+
+  it('is warned about a health issue above the plan and can read it', async () => {
+    const { user } = renderApp('/coach/clients/noa');
+    await user.click(await screen.findByRole('link', { name: 'Read it before you plan' }));
+    expect(await screen.findByText('Latex')).toBeInTheDocument();
+    expect(screen.getByText('Age').nextSibling).toHaveTextContent('36');
+    expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
+  it('is told when there are no answers yet', async () => {
+    renderApp('/coach/clients/maya/details');
+    expect(await screen.findByRole('heading', { name: 'No answers yet' })).toBeInTheDocument();
+  });
+});

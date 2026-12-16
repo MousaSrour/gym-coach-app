@@ -7,13 +7,17 @@ import { LoadError } from '@/components/LoadError';
 import { Message } from '@/components/Message';
 import { PageHeader } from '@/components/PageHeader';
 import { Spinner } from '@/components/Spinner';
+import { useClientStatus } from '@/features/details/api';
 import { useClients } from './api';
+import { ClientTags } from './ClientTags';
 import { InviteDialog } from './InviteDialog';
 import { OpenInvites } from './OpenInvites';
 
 export function ClientsPage() {
   const { t } = useTranslation();
   const clients = useClients();
+  const status = useClientStatus();
+  const error = clients.error ?? status.error;
   const [isInviting, setIsInviting] = useState(false);
 
   return (
@@ -27,10 +31,13 @@ export function ClientsPage() {
           </Button>
         }
       />
-      {clients.isPending ? (
+      {error ? (
+        <LoadError
+          error={error}
+          onRetry={() => Promise.all([clients.refetch(), status.refetch()])}
+        />
+      ) : !clients.data || !status.data ? (
         <Spinner />
-      ) : clients.isError ? (
-        <LoadError error={clients.error} onRetry={clients.refetch} />
       ) : clients.data.length === 0 ? (
         <Message title={t('clients.emptyTitle')} body={t('clients.emptyBody')} />
       ) : (
@@ -39,15 +46,13 @@ export function ClientsPage() {
             <li key={client.id}>
               <Link
                 to={`/coach/clients/${client.id}`}
-                className="flex min-h-16 items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 outline-brand-700 hover:bg-stone-100 focus-visible:outline-2"
+                className="flex h-full min-h-16 items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 outline-brand-700 hover:bg-stone-100 focus-visible:outline-2"
               >
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">
                     <bdi>{client.full_name}</bdi>
                   </span>
-                  {!client.is_active && (
-                    <span className="text-sm text-red-700">{t('clients.paused')}</span>
-                  )}
+                  <ClientTags client={client} status={status.data.get(client.id)} />
                 </span>
                 <Icon name="forward" />
               </Link>

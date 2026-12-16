@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { CLIENT_STATUS_KEY } from '@/features/details/api';
 import { supabase } from '@/lib/supabase';
 import type { Exercise, PlanDay, PlanExercise, Profile } from '@/types/models';
 import type { Prescription } from './prescription';
@@ -46,6 +47,13 @@ async function fetchPlan(clientId: string): Promise<PlanDayWithItems[]> {
 export const usePlan = (clientId: string) =>
   useQuery({ queryKey: ['plan', clientId], queryFn: () => fetchPlan(clientId) });
 
+/** The client list also shows who is still waiting for a plan. */
+const refreshPlan = (queryClient: QueryClient, clientId: string) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['plan', clientId] }),
+    queryClient.invalidateQueries({ queryKey: CLIENT_STATUS_KEY }),
+  ]);
+
 /** Every change reloads the plan from the server, also after a failure. */
 function usePlanMutation<Input, Result>(
   clientId: string,
@@ -54,7 +62,7 @@ function usePlanMutation<Input, Result>(
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['plan', clientId] }),
+    onSettled: () => refreshPlan(queryClient, clientId),
   });
 }
 
@@ -149,7 +157,6 @@ export function useCopyDay(sourceDayId: string) {
         })
         .throwOnError();
     },
-    onSuccess: (_result, { clientId }) =>
-      queryClient.invalidateQueries({ queryKey: ['plan', clientId] }),
+    onSuccess: (_result, { clientId }) => refreshPlan(queryClient, clientId),
   });
 }

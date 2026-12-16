@@ -19,7 +19,10 @@
     "close": "Close",
     "delete": "Delete",
     "remove": "Remove",
-    "loadFailed": "Couldn't load this page"
+    "loadFailed": "Couldn't load this page",
+    "next": "Continue",
+    "back": "Back",
+    "edit": "Edit"
   },
   "setup": {
     "title": "The app isn't connected yet",
@@ -75,7 +78,10 @@
     "invalidUrl": "Enter a full link, such as https://youtu.be/…",
     "numberRange": "Enter a number between {{min}} and {{max}}",
     "wholeNumberRange": "Enter a whole number between {{min}} and {{max}}",
-    "repsRange": "Must be higher than the first number"
+    "repsRange": "Must be higher than the first number",
+    "birthDate": "Check the date of birth",
+    "consentRequired": "We need your consent to continue",
+    "chooseOne": "Choose one of the options"
   },
   "client": {
     "greeting": "Hello, {{name}}",
@@ -109,7 +115,8 @@
     "today": "Today",
     "week": "My week",
     "overview": "Overview",
-    "coaches": "Coaches"
+    "coaches": "Coaches",
+    "details": "My details"
   },
   "muscleGroups": {
     "chest": "Chest",
@@ -184,7 +191,11 @@
     "resumeTitle": "Restore access for {{name}}?",
     "resumeBody": "They'll be able to see their plan and log workouts again.",
     "planTab": "Plan",
-    "historyTab": "Completed workouts"
+    "historyTab": "Completed workouts",
+    "detailsTab": "Client details",
+    "healthNote": "Health note",
+    "waitingForPlan": "Waiting for a plan",
+    "noAnswers": "Hasn't answered the questions yet"
   },
   "invites": {
     "title": {
@@ -309,7 +320,9 @@
     "moveNoCoaches": "There is no other active coach. Invite one first.",
     "pauseCoachBody": "They won't be able to log in to their clients and exercises. Their clients can keep training.",
     "nobody": "Nobody",
-    "resumeBody": "They can log in and use the app again."
+    "resumeBody": "They can log in and use the app again.",
+    "hasDetails": "Answered the sign-in questions",
+    "noDetails": "Hasn't answered the sign-in questions yet"
   },
   "animation": {
     "label": "3D animation of the exercise",
@@ -352,5 +365,80 @@
       "head": "Head"
     },
     "loadFailed": "The animation couldn't be loaded. Check your connection and reload the page."
+  },
+  "details": {
+    "welcome": "Welcome, {{name}}!",
+    "intro": "A few short questions, so your coach can build a plan that fits you.",
+    "editTitle": "Update my details",
+    "step": "Step {{step}} of {{total}}",
+    "steps": {
+      "about": "About you",
+      "training": "Your training",
+      "health": "Your health"
+    },
+    "birthDate": "Date of birth",
+    "age": "Age",
+    "height": "Height (cm)",
+    "weight": "Weight (kg)",
+    "weightOn": "Weight (kg), measured on {{date}}",
+    "goal": "What is your main goal?",
+    "goals": {
+      "lose_weight": "Lose weight",
+      "build_muscle": "Build muscle",
+      "get_stronger": "Get stronger",
+      "get_fitter": "Get fitter and healthier",
+      "other": "Something else"
+    },
+    "experience": "How much have you trained before?",
+    "experiences": {
+      "none": "Not regularly yet",
+      "under_a_year": "Up to a year",
+      "over_a_year": "More than a year"
+    },
+    "daysPerWeek": "How many days a week can you train?",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "place": "Where will you train?",
+    "places": {
+      "gym": "At the gym",
+      "home": "At home",
+      "both": "At the gym and at home"
+    },
+    "homeEquipment": "What equipment do you have at home?",
+    "homeEquipmentHint": "Optional. For example: dumbbells, a band, a mat.",
+    "privacyTitle": "Before we ask about your health",
+    "privacyBody": "Your answers help your coach choose exercises that are safe for you. In the app, only you and your coach can see them. You can change them at any time.",
+    "consent": "I agree that my health details are saved and shown to my coach",
+    "consentFirst": "The questions appear here once you agree.",
+    "doctorNote": "The app does not replace medical advice. With chest pain, a heart condition, recent surgery or pregnancy, talk to a doctor before you start training.",
+    "none": "None",
+    "has": "Yes",
+    "describe": "{{topic}}: please describe",
+    "injuries": "Injuries or pain",
+    "injuriesHint": "For example: knee pain, an old shoulder injury.",
+    "conditions": "Medical conditions",
+    "conditionsHint": "For example: high blood pressure, asthma, diabetes, pregnancy, regular medication.",
+    "disabilities": "Disabilities or limited movement",
+    "disabilitiesHint": "For example: using a wheelchair, limited sight or hearing.",
+    "allergies": "Allergies",
+    "allergiesHint": "For example: latex (in training bands), food, medication.",
+    "otherNotes": "Anything else your coach should know?",
+    "otherNotesHint": "Optional",
+    "finish": "Finish",
+    "training": "Training",
+    "health": "Health",
+    "updated": "Last updated: {{date}}",
+    "healthNotice": "This client reported a health issue.",
+    "healthNoticeLink": "Read it before you plan",
+    "healthUnknown": "We couldn't check this client's health details.",
+    "noAnswersTitle": "No answers yet",
+    "noAnswersBody": "The questions appear the next time this client opens the app.",
+    "body": "Body",
+    "goalShort": "Goal",
+    "experienceShort": "Training experience",
+    "daysPerWeekShort": "Training days a week",
+    "placeShort": "Training place",
+    "homeEquipmentShort": "Equipment at home",
+    "otherNotesShort": "Other notes"
   }
 }

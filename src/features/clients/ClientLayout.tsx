@@ -40,6 +40,7 @@ export function ClientLayout() {
   const tabs = [
     { to: `/coach/clients/${clientId}`, label: t('clients.planTab') },
     { to: `/coach/clients/${clientId}/history`, label: t('clients.historyTab') },
+    { to: `/coach/clients/${clientId}/details`, label: t('clients.detailsTab') },
   ];
 
   return (
@@ -64,7 +65,7 @@ export function ClientLayout() {
             key={to}
             to={to}
             end
-            className="-mb-px flex min-h-12 flex-1 items-center justify-center border-b-2 border-transparent px-4 font-medium text-stone-600 -outline-offset-2 outline-brand-700 focus-visible:outline-2 aria-[current=page]:border-brand-700 aria-[current=page]:text-brand-700 sm:flex-none"
+            className="-mb-px flex min-h-12 flex-1 items-center justify-center border-b-2 border-transparent px-2 text-center font-medium text-stone-600 -outline-offset-2 outline-brand-700 focus-visible:outline-2 aria-[current=page]:border-brand-700 aria-[current=page]:text-brand-700 sm:flex-none sm:px-4"
           >
             {label}
           </NavLink>

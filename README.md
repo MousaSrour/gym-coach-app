@@ -25,6 +25,7 @@ The interface is in Hebrew (right to left) and English. Everything runs on free 
 - See today's workout right after logging in, or any day of this week and last week
 - Watch the exercise video, read how it is done and see which coach added it
 - Tick each set, with the real reps, time and weight if they want; up to 7 days back
+- Answer a few questions at the first sign-in (body, training, health) and change them at any time
 - Install the app on the phone's home screen
 
 **Admin**
@@ -37,6 +38,7 @@ The interface is in Hebrew (right to left) and English. Everything runs on free 
 - Exercise library with YouTube videos, invites by link or WhatsApp
 - A weekly plan per client: sets, reps or time, weight, rest and notes; days can be copied
 - See what each client completed, week by week
+- Read each client's answers, with a clear mark on health issues and on who is waiting for a plan
 
 ## Tech stack
 
@@ -76,6 +78,8 @@ erDiagram
   PROFILES ||--o{ PLAN_EXERCISES : "coach added"
   EXERCISES ||--o{ PLAN_EXERCISES : "used in"
   PROFILES ||--o{ WORKOUT_LOGS : "client logs"
+  PROFILES ||--o| CLIENT_DETAILS : "client answers"
+  PROFILES ||--o{ CLIENT_WEIGHTS : "client weighs"
   PLAN_EXERCISES |o--o{ WORKOUT_LOGS : "completed as"
 
   PROFILES {
@@ -110,6 +114,18 @@ erDiagram
     integer duration_seconds
     numeric weight_kg
   }
+  CLIENT_DETAILS {
+    uuid client_id PK
+    date birth_date
+    enum goal
+    text injuries "empty means none"
+    text allergies
+    timestamptz health_consent_at
+  }
+  CLIENT_WEIGHTS {
+    date measured_on
+    numeric weight_kg
+  }
   WORKOUT_LOGS {
     date performed_on
     smallint set_number
@@ -127,7 +143,10 @@ All rules are enforced by the database, not only by the screens:
 
 - Every table has Row Level Security. A coach reaches only their own clients, exercises and plans;
   a client reaches only their own plan and logs.
-- An admin gets names, emails and an activity summary, but not plans or logged numbers. Every admin
+- Answers about health are saved only with the client's consent. Only the client and their current
+  coach can read them, and they are deleted together with the account.
+- An admin gets names, emails and an activity summary, but not plans, logged numbers or health
+  answers, only whether the questions were answered. Every admin
   action is a database function that checks the role itself.
 - Accounts are created by a database trigger that needs a valid, unused invite. Without one, the
   signup is cancelled. The new role follows from who sent the invite: admins invite coaches and

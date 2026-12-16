@@ -1,0 +1,79 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useProfile } from '@/features/auth/authContext';
+import { supabase } from '@/lib/supabase';
+import type { ClientDetails, ClientWeight } from '@/types/models';
+import { toAnswers, type Draft } from './draft';
+import { hasHealthNote } from './questions';
+
+export interface ClientAnswers {
+  details: ClientDetails;
+  /** The latest one. */
+  weight: ClientWeight | undefined;
+}
+
+/** Null until the client has answered the questions. */
+async function fetchAnswers(clientId: string): Promise<ClientAnswers | null> {
+  const [details, weights] = await Promise.all([
+    supabase.from('client_details').select('*').eq('client_id', clientId).throwOnError(),
+    supabase
+      .from('client_weights')
+      .select('*')
+      .eq('client_id', clientId)
+      .order('measured_on', { ascending: false })
+      .limit(1)
+      .throwOnError(),
+  ]);
+  return details.data[0] ? { details: details.data[0], weight: weights.data[0] } : null;
+}
+
+const answersKey = (clientId: string) => ['client-answers', clientId];
+
+export const useClientAnswers = (clientId: string) =>
+  useQuery({ queryKey: answersKey(clientId), queryFn: () => fetchAnswers(clientId) });
+
+export function useSaveMyAnswers() {
+  const { id } = useProfile();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (draft: Draft) => {
+      await supabase.rpc('save_my_details', toAnswers(draft)).throwOnError();
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: answersKey(id) }),
+  });
+}
+
+/** What the coach has to know about a client at a glance. */
+export interface ClientStatus {
+  hasAnswers: boolean;
+  hasHealthNote: boolean;
+  hasPlan: boolean;
+}
+
+export const CLIENT_STATUS_KEY = ['client-status'];
+
+/** By client id. A client who is missing has neither answers nor a plan. */
+async function fetchClientStatus(): Promise<Map<string, ClientStatus>> {
+  const [details, days] = await Promise.all([
+    supabase
+      .from('client_details')
+      .select('client_id, injuries, conditions, disabilities, allergies, other_notes')
+      .throwOnError(),
+    supabase.from('plan_days').select('client_id, items:plan_exercises(id)').throwOnError(),
+  ]);
+  const answers = new Map(details.data.map((row) => [row.client_id, row]));
+  const planned = new Set(
+    days.data.filter(({ items }) => items.length > 0).map(({ client_id: id }) => id),
+  );
+  return new Map(
+    [...new Set([...answers.keys(), ...planned])].map((id) => {
+      const row = answers.get(id);
+      return [
+        id,
+        { hasAnswers: !!row, hasHealthNote: !!row && hasHealthNote(row), hasPlan: planned.has(id) },
+      ];
+    }),
+  );
+}
+
+export const useClientStatus = () =>
+  useQuery({ queryKey: CLIENT_STATUS_KEY, queryFn: fetchClientStatus });

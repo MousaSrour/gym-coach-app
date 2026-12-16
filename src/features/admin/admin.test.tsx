@@ -18,6 +18,7 @@ const person = (id: string, name: string, details: Partial<Person> = {}): Person
   training_days: 3,
   last_workout_on: '2026-12-14',
   workouts_in_week: 2,
+  has_details: true,
   ...details,
 });
 const coach = (id: string, name: string, isActive = true) =>

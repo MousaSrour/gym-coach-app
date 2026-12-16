@@ -47,6 +47,7 @@ const query = (table: string) => {
     lte: (column: string, value: string) => where((row) => String(row[column]) <= value),
     is: () => builder,
     order: () => builder,
+    limit: () => builder,
     single: () => {
       isSingle = true;
       return builder;
@@ -85,6 +86,18 @@ function logSet(args: Record<string, unknown>) {
   backend.tables.workout_logs = [...others, { ...key, ...result }];
 }
 
+/** Stores the answers like the database function does. */
+function saveMyDetails(args: Record<string, unknown>) {
+  const answers = Object.fromEntries(
+    Object.entries(args).map(([name, value]) => [name.replace('p_', ''), value]),
+  );
+  const key = { client_id: backend.profile?.id };
+  backend.tables.client_details = [{ ...key, ...answers, updated_at: new Date().toISOString() }];
+  backend.tables.client_weights = [
+    { ...key, measured_on: '2026-12-15', weight_kg: answers.weight_kg },
+  ];
+}
+
 /** Covers only the calls the tested screens make. */
 export const supabase = {
   auth: {
@@ -108,6 +121,7 @@ export const supabase = {
     throwOnError: async () => {
       await Promise.resolve();
       if (name === 'log_set') logSet(args);
+      if (name === 'save_my_details') saveMyDetails(args);
       if (name === 'admin_people') return { data: backend.people };
       return { data: name === 'check_invite' && backend.invite ? [backend.invite] : [] };
     },

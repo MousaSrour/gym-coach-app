@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { addDays, formatDate, isDate, weekdayOf, weekStart } from './dates';
+import { addDays, formatDate, isDate, weekdayOf, weekStart, yearsBetween } from './dates';
 
 it('recognizes real dates only', () => {
   expect(isDate('2026-12-15')).toBe(true);
@@ -20,7 +20,13 @@ it('starts the week on Sunday', () => {
   expect(weekStart('2026-12-19')).toBe('2026-12-13');
 });
 
+it('counts full years only', () => {
+  expect(yearsBetween('1990-12-15', '2026-12-14')).toBe(35);
+  expect(yearsBetween('1990-12-15', '2026-12-15')).toBe(36);
+});
+
 it('formats dates with or without the weekday', () => {
   expect(formatDate('2026-12-15', 'en')).toBe('December 15');
   expect(formatDate('2026-12-15', 'en', { weekday: true })).toBe('Tuesday, December 15');
+  expect(formatDate('2026-12-15', 'en', { year: true })).toBe('December 15, 2026');
 });

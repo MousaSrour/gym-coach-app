@@ -14,6 +14,11 @@ import { TodayPage } from '@/features/client/TodayPage';
 import { WeekPage } from '@/features/client/WeekPage';
 import { ClientLayout } from '@/features/clients/ClientLayout';
 import { ClientsPage } from '@/features/clients/ClientsPage';
+import { ClientDetailsPage } from '@/features/details/ClientDetailsPage';
+import { EditDetailsPage } from '@/features/details/EditDetailsPage';
+import { MyDetailsPage } from '@/features/details/MyDetailsPage';
+import { RequireDetails } from '@/features/details/RequireDetails';
+import { WelcomePage } from '@/features/details/WelcomePage';
 import { ExercisesPage } from '@/features/exercises/ExercisesPage';
 import { HistoryPage } from '@/features/logs/HistoryPage';
 import { PlanPage } from '@/features/plans/PlanPage';
@@ -23,6 +28,7 @@ import { CrashPage, NotFoundPage } from './errorPages';
 const CLIENT_NAV: NavItem[] = [
   { to: '/', label: 'nav.today', icon: 'clock', end: true },
   { to: '/week', label: 'nav.week', icon: 'calendar' },
+  { to: '/details', label: 'nav.details', icon: 'person' },
 ];
 
 const ADMIN_NAV: NavItem[] = [
@@ -57,13 +63,21 @@ export const routes: RouteObject[] = [
       {
         element: <RequireRole role="client" />,
         children: [
+          { element: <AppLayout />, children: [{ path: 'welcome', element: <WelcomePage /> }] },
           {
             element: <AppLayout nav={CLIENT_NAV} />,
             children: [
-              { index: true, element: <TodayPage /> },
-              { path: 'week', element: <WeekPage /> },
-              { path: 'day/:date', element: <DayPage /> },
-              { path: 'day/:date/exercise/:itemId', element: <ExercisePage /> },
+              {
+                element: <RequireDetails />,
+                children: [
+                  { index: true, element: <TodayPage /> },
+                  { path: 'week', element: <WeekPage /> },
+                  { path: 'day/:date', element: <DayPage /> },
+                  { path: 'day/:date/exercise/:itemId', element: <ExercisePage /> },
+                  { path: 'details', element: <MyDetailsPage /> },
+                  { path: 'details/edit', element: <EditDetailsPage /> },
+                ],
+              },
             ],
           },
         ],
@@ -83,6 +97,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <PlanPage /> },
                   { path: 'history', element: <HistoryPage /> },
+                  { path: 'details', element: <ClientDetailsPage /> },
                 ],
               },
               { path: 'exercises', element: <ExercisesPage /> },

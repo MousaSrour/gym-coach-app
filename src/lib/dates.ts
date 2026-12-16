@@ -19,12 +19,23 @@ export const weekdayOf = (date: string) => parse(date).getUTCDay();
 /** The Sunday that starts the week of this date. */
 export const weekStart = (date: string) => addDays(date, -weekdayOf(date));
 
-/** For example "Tuesday, December 15" or, without the weekday, "December 15". */
-export function formatDate(date: string, language: string, { weekday = false } = {}): string {
+/** Full years between two dates, for example an age. */
+export function yearsBetween(from: string, to: string): number {
+  const years = Number(to.slice(0, 4)) - Number(from.slice(0, 4));
+  return to.slice(5) < from.slice(5) ? years - 1 : years;
+}
+
+/** For example "December 15". Options add the weekday in front or the year at the end. */
+export function formatDate(
+  date: string,
+  language: string,
+  { weekday = false, year = false } = {},
+): string {
   return new Intl.DateTimeFormat(language, {
     weekday: weekday ? 'long' : undefined,
     day: 'numeric',
     month: 'long',
+    year: year ? 'numeric' : undefined,
     timeZone: 'UTC',
   }).format(parse(date));
 }
