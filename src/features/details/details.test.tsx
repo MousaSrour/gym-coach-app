@@ -1,9 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { answeredDetails } from '@/test/clientAnswers';
+import en from '@/i18n/en.json';
+import he from '@/i18n/he.json';
+import { answeredDetails, finishedSignIn } from '@/test/clientAnswers';
 import { backend, resetBackend, signIn, supabase } from '@/test/fakeSupabase';
 import { renderApp } from '@/test/renderApp';
 import type { Profile } from '@/types/models';
+import { DECLARATION_VERSION } from './declaration';
 
 vi.mock('@/lib/supabase', () => import('@/test/fakeSupabase'));
 
@@ -68,7 +71,7 @@ describe('a new client', () => {
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 
-  it('gets into the app after three steps', async () => {
+  it('gets into the app after the last step', async () => {
     const { user, router } = renderApp('/');
     await fillAbout(user);
     expect(screen.getByRole('heading', { name: 'Your training' })).toHaveFocus();
@@ -81,7 +84,19 @@ describe('a new client', () => {
     await pick(user, 'Disabilities or limited movement', 'None');
     await pick(user, 'Allergies', 'Yes');
     await user.type(screen.getByLabelText('Allergies: please describe'), 'Latex');
-    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    await next(user);
+
+    expect(screen.getByRole('heading', { name: /I am responsible/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /under 18/ })).not.toBeInTheDocument();
+    const accept = screen.getByRole('checkbox', { name: /read and understood/ });
+    expect(accept).not.toBeChecked();
+    const finish = screen.getByRole('button', { name: 'Finish' });
+    await user.click(finish);
+    expect(screen.getByText('Accept the declaration to finish')).toBeInTheDocument();
+    expect(supabase.rpc).not.toHaveBeenCalled();
+
+    await user.click(accept);
+    await user.click(finish);
 
     expect(await screen.findByText('Hello, Noa')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
@@ -100,6 +115,9 @@ describe('a new client', () => {
       p_allergies: 'Latex',
       p_other_notes: '',
       p_health_consent: true,
+      p_declaration_accepted: true,
+      p_declaration_version: DECLARATION_VERSION,
+      p_declaration_language: 'en',
     });
   });
 
@@ -114,11 +132,10 @@ describe('a new client', () => {
     expect(screen.getByLabelText('Date of birth')).toHaveFocus();
   });
 
-  it('cannot finish without consent or with an unexplained health issue', async () => {
+  it('cannot go on without consent or with an unexplained health issue', async () => {
     const { user } = renderApp('/');
     await fillAbout(user);
     await fillTraining(user);
-    const finish = () => user.click(screen.getByRole('button', { name: 'Finish' }));
     await next(user);
     expect(screen.getByText('We need your consent to continue')).toBeInTheDocument();
 
@@ -129,11 +146,11 @@ describe('a new client', () => {
       'Disabilities or limited movement',
     ])
       await pick(user, topic, 'None');
-    await finish();
+    await next(user);
     expect(screen.getByText('Choose one of the options')).toBeInTheDocument();
 
     await pick(user, 'Allergies', 'Yes');
-    await finish();
+    await next(user);
     expect(screen.getByLabelText('Allergies: please describe')).toHaveFocus();
 
     // Taking the consent back hides the questions again.
@@ -157,7 +174,7 @@ describe('a new client', () => {
 describe('a client who answered', () => {
   beforeEach(() => {
     backend.tables = {
-      client_details: [answeredDetails('noa', { injuries: 'Left knee' })],
+      ...finishedSignIn('noa', { injuries: 'Left knee' }),
       client_weights: [{ client_id: 'noa', measured_on: '2026-12-01', weight_kg: 62.5 }],
     };
     signIn(noa);
@@ -178,22 +195,56 @@ describe('a client who answered', () => {
     await next(user);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     await pick(user, 'Injuries or pain', 'None');
+    await next(user);
+    await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/details'));
     expect(screen.queryByText('Left knee')).not.toBeInTheDocument();
   });
 
+  it('must accept again after going back and changing an answer', async () => {
+    const { user } = renderApp('/details/edit');
+    await screen.findByLabelText('Weight (kg)');
+    for (let step = 0; step < 3; step++) await next(user);
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.type(screen.getByLabelText(/Anything else/), 'Bad sleep');
+    await next(user);
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+  });
+
+  it.each([
+    ['no declaration', []],
+    ['an older declaration', [{ client_id: 'noa', version: 'older' }]],
+  ])('with %s only has to accept the current one', async (_case, declarations) => {
+    backend.tables.client_declarations = declarations;
+    const { user } = renderApp('/week');
+    await user.click(await screen.findByRole('checkbox', { name: /read and understood/ }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Hello, Noa')).toBeInTheDocument();
+    expect(backend.tables.client_details).toMatchObject([{ injuries: 'Left knee' }]);
+  });
+
+  it('under 18 also declares the consent of a parent', async () => {
+    backend.tables = { ...finishedSignIn('noa', { birth_date: '2009-12-16' }), client_weights: [] };
+    const { user } = renderApp('/details');
+    await user.click(await screen.findByText('Read the declaration'));
+    expect(screen.getByRole('heading', { name: /under 18/ })).toBeInTheDocument();
+  });
+
   it('sees an error and keeps the form when saving fails', async () => {
     const { user } = renderApp('/details/edit');
     await screen.findByLabelText('Weight (kg)');
-    await next(user);
-    await next(user);
+    for (let step = 0; step < 3; step++) await next(user);
+    await user.click(screen.getByRole('checkbox'));
     supabase.rpc.mockReturnValueOnce({
       throwOnError: () => Promise.reject(new TypeError('Failed to fetch')),
     });
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach the server");
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByLabelText('Injuries or pain: please describe')).toHaveValue('Left knee');
   });
 });
@@ -224,6 +275,7 @@ describe('a coach', () => {
     await user.click(await screen.findByRole('link', { name: 'Read it before you plan' }));
     expect(await screen.findByText('Latex')).toBeInTheDocument();
     expect(screen.getByText('Age').nextSibling).toHaveTextContent('36');
+    expect(screen.getByText('The declaration has not been accepted yet')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
   });
 
@@ -231,4 +283,14 @@ describe('a coach', () => {
     renderApp('/coach/clients/maya/details');
     expect(await screen.findByRole('heading', { name: 'No answers yet' })).toBeInTheDocument();
   });
+});
+
+// Saved acceptances point to a version. If this fails because the meaning of the
+// text changed, change DECLARATION_VERSION too and then update the snapshot.
+it('keeps the declaration the same within one version', () => {
+  expect({
+    version: DECLARATION_VERSION,
+    he: he.details.declaration,
+    en: en.details.declaration,
+  }).toMatchSnapshot();
 });

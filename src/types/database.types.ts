@@ -7,6 +7,41 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      client_declarations: {
+        Row: {
+          accepted_at: string;
+          answers: Json;
+          client_id: string;
+          id: string;
+          language: string;
+          version: string;
+        };
+        Insert: {
+          accepted_at?: string;
+          answers: Json;
+          client_id: string;
+          id?: string;
+          language: string;
+          version: string;
+        };
+        Update: {
+          accepted_at?: string;
+          answers?: Json;
+          client_id?: string;
+          id?: string;
+          language?: string;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_declarations_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       client_details: {
         Row: {
           allergies: string;
@@ -492,6 +527,9 @@ export type Database = {
           p_birth_date: string;
           p_conditions: string;
           p_days_per_week: number;
+          p_declaration_accepted: boolean;
+          p_declaration_language: string;
+          p_declaration_version: string;
           p_disabilities: string;
           p_experience: Database['public']['Enums']['training_experience'];
           p_goal: Database['public']['Enums']['training_goal'];

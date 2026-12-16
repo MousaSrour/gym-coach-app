@@ -32,6 +32,11 @@ export const trainingFields = {
   home_equipment: validators.none,
 };
 
+export const declarationFields = {
+  declaration: ((value) =>
+    value === 'yes' ? undefined : { key: 'errors.declarationRequired' }) satisfies Validator,
+};
+
 export const healthFields: Record<string, Validator> = {
   consent,
   ...Object.fromEntries(

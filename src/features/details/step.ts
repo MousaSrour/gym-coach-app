@@ -10,7 +10,7 @@ export interface StepProps {
 }
 
 export interface StepDefinition {
-  name: 'about' | 'training' | 'health';
+  name: 'about' | 'training' | 'health' | 'declaration';
   fields: Record<string, Validator>;
   validate?: (values: Record<string, string>) => Record<string, FieldError>;
   Questions: (props: StepProps) => ReactNode;

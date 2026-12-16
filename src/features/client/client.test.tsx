@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { answeredDetails } from '@/test/clientAnswers';
+import { finishedSignIn } from '@/test/clientAnswers';
 import { backend, resetBackend, signIn, supabase } from '@/test/fakeSupabase';
 import { renderApp } from '@/test/renderApp';
 import type { Profile } from '@/types/models';
@@ -83,7 +83,7 @@ beforeEach(() => {
   backend.tables = {
     plan_days: [planDay(2, [bench, plank], 'Push day'), planDay(3, [bench])],
     workout_logs: [],
-    client_details: [answeredDetails(client.id)],
+    ...finishedSignIn(client.id),
   };
   signIn(client);
 });

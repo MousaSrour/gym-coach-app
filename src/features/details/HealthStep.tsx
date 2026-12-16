@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { CheckboxField } from '@/components/CheckboxField';
 import { ChoiceField } from '@/components/ChoiceField';
 import { TextAreaField } from '@/components/TextField';
 import { hasField, NO_YES } from './draft';
@@ -16,8 +17,11 @@ export function HealthStep({ draft, fieldProps, hasConsent }: StepProps) {
         {hasConsent ? (
           <input type="hidden" name="consent" value="yes" />
         ) : (
-          <ConsentBox
-            isChecked={draft.consent === 'yes'}
+          <CheckboxField
+            label={t('details.consent')}
+            name="consent"
+            value="yes"
+            defaultChecked={draft.consent === 'yes'}
             error={draft.consent === 'yes' ? undefined : fieldProps('consent').error}
           />
         )}
@@ -60,30 +64,5 @@ export function HealthStep({ draft, fieldProps, hasConsent }: StepProps) {
         </>
       )}
     </>
-  );
-}
-
-function ConsentBox({ isChecked, error }: { isChecked: boolean; error: string | undefined }) {
-  const { t } = useTranslation();
-  return (
-    <div>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
-        <input
-          type="checkbox"
-          name="consent"
-          value="yes"
-          defaultChecked={isChecked}
-          aria-invalid={!!error}
-          aria-describedby={error ? 'consent-error' : undefined}
-          className="size-6 shrink-0 accent-brand-700 outline-brand-700 focus-visible:outline-2"
-        />
-        {t('details.consent')}
-      </label>
-      {error && (
-        <p id="consent-error" className="mt-1 text-sm text-red-700">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

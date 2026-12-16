@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { formatDate, yearsBetween } from '@/lib/dates';
 import { useToday } from '@/lib/useToday';
 import { todayInIsrael } from '@/lib/weekdays';
-import type { ClientAnswers } from './api';
+import { isComplete, type ClientAnswers } from './api';
+import { DeclarationText } from './DeclarationText';
 import { HEALTH_TOPICS } from './questions';
 
 /** All the answers on one page, for the client and for their coach. */
-export function DetailsSummary({ answers: { details, weight } }: { answers: ClientAnswers }) {
+export function DetailsSummary({ answers }: { answers: ClientAnswers }) {
+  const { details, weight, declaration } = answers;
   const { t, i18n } = useTranslation();
   const today = useToday();
   const date = (value: string, year = false) => formatDate(value, i18n.language, { year });
@@ -56,6 +58,23 @@ export function DetailsSummary({ answers: { details, weight } }: { answers: Clie
       <p className="mt-4 text-sm text-stone-600">
         {t('details.updated', { date: date(todayInIsrael(new Date(details.updated_at)), true) })}
       </p>
+      <p className="mt-1 text-sm text-stone-600">
+        {declaration
+          ? t('details.declarationAccepted', {
+              date: date(todayInIsrael(new Date(declaration.accepted_at)), true),
+            })
+          : t('details.declarationMissing')}
+      </p>
+      {isComplete(answers) && (
+        <details className="mt-2 rounded-xl border border-stone-200 bg-white">
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium text-brand-800 -outline-offset-2 outline-brand-700 focus-visible:outline-2">
+            {t('details.declarationRead')}
+          </summary>
+          <div className="px-4 pb-4">
+            <DeclarationText birthDate={details.birth_date} />
+          </div>
+        </details>
+      )}
     </>
   );
 }

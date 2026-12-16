@@ -1,0 +1,75 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`keeps the declaration the same within one version 1`] = `
+{
+  "en": {
+    "changes": {
+      "body": "If my health changes, I will update it in the app under "My details" before my next workout, and ask a doctor whether I can keep training.",
+      "title": "I will report every change",
+    },
+    "gym": {
+      "body": "This declaration does not replace the health declaration and, where needed, the medical certificate that a gym requires under the Israeli Gyms Law (Licensing and Supervision), 1994.",
+      "title": "Training at a gym",
+    },
+    "medical": {
+      "body": "The plan, demonstrations and information in the app are not medical advice and do not replace an examination by a doctor. If I reported a medical problem, or if I am in doubt, I will get a doctor's approval before I start training. If I feel chest pain, dizziness, unusual shortness of breath or unusual pain, I will stop training at once and get medical help.",
+      "title": "The app is not medical advice",
+    },
+    "minor": {
+      "body": "One of my parents or my guardian read the questions and this declaration with me and agrees to my training. Before my first workout I will give my coach a written consent, signed by my parent or guardian.",
+      "title": "Clients under 18",
+    },
+    "privacy": {
+      "body": "My details are saved to build and follow my training plan, and are shown to my coach. The operator of the app also has technical access to the system that stores them. A copy of my answers is kept with this declaration, as a record of what I declared. I have the right to see my details and to ask for them to be corrected or deleted, under the Israeli Protection of Privacy Law, 1981.",
+      "title": "How my details are used",
+    },
+    "responsibility": {
+      "body": "I am responsible for my details being correct, complete and up to date. I know that my coach relies on them to build my plan, and that a wrong or missing detail could lead to a plan that does not suit me and could even put my health at risk.",
+      "title": "I am responsible for my details",
+    },
+    "rights": {
+      "body": "This declaration does not release the coach, the gym or the operator of the app from any responsibility they have by law, and does not take away any of my legal rights.",
+      "title": "My rights are kept",
+    },
+    "truth": {
+      "body": "I declare that I read and understood all the questions and answered them myself. Everything I entered, including my health, injuries, disabilities and allergies, is true and complete, and I have not hidden anything that could affect my safety while training.",
+      "title": "My details are true and complete",
+    },
+  },
+  "he": {
+    "changes": {
+      "body": "אם יחול שינוי במצבי הבריאותי, אעדכן אותו באפליקציה, תחת ״הפרטים שלי״, לפני האימון הבא, ואתייעץ עם רופא לגבי המשך האימונים.",
+      "title": "עדכון על כל שינוי",
+    },
+    "gym": {
+      "body": "ההצהרה הזו אינה מחליפה את הצהרת הבריאות, ובמקרה הצורך את התעודה הרפואית, שמכון הכושר דורש לפי חוק מכוני כושר (רישוי ופיקוח), התשנ״ד-1994.",
+      "title": "אימון במכון כושר",
+    },
+    "medical": {
+      "body": "התוכנית, ההדגמות והמידע באפליקציה אינם ייעוץ רפואי ואינם מחליפים בדיקה של רופא. אם דיווחתי על בעיה רפואית, או אם יש לי ספק, אקבל אישור מרופא לפני תחילת האימונים. אם ארגיש כאב בחזה, סחרחורת, קוצר נשימה חריג או כאב חריג, אפסיק מיד להתאמן ואפנה לקבלת עזרה רפואית.",
+      "title": "האפליקציה אינה ייעוץ רפואי",
+    },
+    "minor": {
+      "body": "אחד מהוריי או האפוטרופוס שלי קרא איתי את השאלות ואת ההצהרה ומסכים לאימונים שלי. לפני האימון הראשון אמסור למאמן הסכמה בכתב, חתומה בידי ההורה או האפוטרופוס.",
+      "title": "מתאמנים מתחת לגיל 18",
+    },
+    "privacy": {
+      "body": "הפרטים נשמרים כדי לבנות לי תוכנית אימונים ולעקוב אחריה, והם מוצגים למאמן שלי. גם למפעיל האפליקציה יש גישה טכנית למערכת שבה הם נשמרים. עותק של התשובות נשמר יחד עם ההצהרה הזו, כתיעוד של מה שהצהרתי. יש לי זכות לעיין בפרטים ולבקש לתקן או למחוק אותם, לפי חוק הגנת הפרטיות, התשמ״א-1981.",
+      "title": "השימוש בפרטים שלי",
+    },
+    "responsibility": {
+      "body": "האחריות לנכונות הפרטים, לשלמותם ולעדכונם מוטלת עליי. ידוע לי שהמאמן מסתמך עליהם כשהוא בונה לי תוכנית, ושפרט שגוי או חסר עלול להוביל לתוכנית שאינה מתאימה לי ואף לסכן את בריאותי.",
+      "title": "האחריות לפרטים היא שלי",
+    },
+    "rights": {
+      "body": "ההצהרה הזו אינה פוטרת את המאמן, את מכון הכושר או את מפעיל האפליקציה מאחריות המוטלת עליהם לפי דין, ואינה גורעת מזכויותיי לפי דין.",
+      "title": "הזכויות שלי נשמרות",
+    },
+    "truth": {
+      "body": "אני מצהיר/ה שקראתי והבנתי את כל השאלות ועניתי עליהן בעצמי. כל הפרטים שמסרתי, ובכללם הפרטים על מצבי הבריאותי, על פציעות, מוגבלויות ואלרגיות, הם נכונים ומלאים, ולא הסתרתי דבר שעשוי להשפיע על בטיחותי באימון.",
+      "title": "הפרטים נכונים ומלאים",
+    },
+  },
+  "version": "2026-12-16",
+}
+`;

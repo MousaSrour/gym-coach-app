@@ -81,7 +81,8 @@
     "repsRange": "Must be higher than the first number",
     "birthDate": "Check the date of birth",
     "consentRequired": "We need your consent to continue",
-    "chooseOne": "Choose one of the options"
+    "chooseOne": "Choose one of the options",
+    "declarationRequired": "Accept the declaration to finish"
   },
   "client": {
     "greeting": "Hello, {{name}}",
@@ -374,7 +375,8 @@
     "steps": {
       "about": "About you",
       "training": "Your training",
-      "health": "Your health"
+      "health": "Your health",
+      "declaration": "Declaration and responsibility"
     },
     "birthDate": "Date of birth",
     "age": "Age",
@@ -407,7 +409,7 @@
     "homeEquipment": "What equipment do you have at home?",
     "homeEquipmentHint": "Optional. For example: dumbbells, a band, a mat.",
     "privacyTitle": "Before we ask about your health",
-    "privacyBody": "Your answers help your coach choose exercises that are safe for you. In the app, only you and your coach can see them. You can change them at any time.",
+    "privacyBody": "Your answers help your coach choose exercises that are safe for you. In the app, only you and your coach can see them. The law does not require you to give them, but you can't use the app without them. You can change them at any time.",
     "consent": "I agree that my health details are saved and shown to my coach",
     "consentFirst": "The questions appear here once you agree.",
     "doctorNote": "The app does not replace medical advice. With chest pain, a heart condition, recent surgery or pregnancy, talk to a doctor before you start training.",
@@ -439,6 +441,45 @@
     "daysPerWeekShort": "Training days a week",
     "placeShort": "Training place",
     "homeEquipmentShort": "Equipment at home",
-    "otherNotesShort": "Other notes"
+    "otherNotesShort": "Other notes",
+    "declarationIntro": "This is the last step. Read the whole declaration and accept it.",
+    "declarationAccept": "I have read and understood the declaration, and I accept it",
+    "declarationAccepted": "Declaration accepted: {{date}}",
+    "declarationMissing": "The declaration has not been accepted yet",
+    "declarationRead": "Read the declaration",
+    "declaration": {
+      "truth": {
+        "title": "My details are true and complete",
+        "body": "I declare that I read and understood all the questions and answered them myself. Everything I entered, including my health, injuries, disabilities and allergies, is true and complete, and I have not hidden anything that could affect my safety while training."
+      },
+      "responsibility": {
+        "title": "I am responsible for my details",
+        "body": "I am responsible for my details being correct, complete and up to date. I know that my coach relies on them to build my plan, and that a wrong or missing detail could lead to a plan that does not suit me and could even put my health at risk."
+      },
+      "changes": {
+        "title": "I will report every change",
+        "body": "If my health changes, I will update it in the app under \"My details\" before my next workout, and ask a doctor whether I can keep training."
+      },
+      "medical": {
+        "title": "The app is not medical advice",
+        "body": "The plan, demonstrations and information in the app are not medical advice and do not replace an examination by a doctor. If I reported a medical problem, or if I am in doubt, I will get a doctor's approval before I start training. If I feel chest pain, dizziness, unusual shortness of breath or unusual pain, I will stop training at once and get medical help."
+      },
+      "gym": {
+        "title": "Training at a gym",
+        "body": "This declaration does not replace the health declaration and, where needed, the medical certificate that a gym requires under the Israeli Gyms Law (Licensing and Supervision), 1994."
+      },
+      "privacy": {
+        "title": "How my details are used",
+        "body": "My details are saved to build and follow my training plan, and are shown to my coach. The operator of the app also has technical access to the system that stores them. A copy of my answers is kept with this declaration, as a record of what I declared. I have the right to see my details and to ask for them to be corrected or deleted, under the Israeli Protection of Privacy Law, 1981."
+      },
+      "rights": {
+        "title": "My rights are kept",
+        "body": "This declaration does not release the coach, the gym or the operator of the app from any responsibility they have by law, and does not take away any of my legal rights."
+      },
+      "minor": {
+        "title": "Clients under 18",
+        "body": "One of my parents or my guardian read the questions and this declaration with me and agrees to my training. Before my first workout I will give my coach a written consent, signed by my parent or guardian."
+      }
+    }
   }
 }

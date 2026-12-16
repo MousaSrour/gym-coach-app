@@ -6,8 +6,9 @@ import { useForm } from '@/lib/useForm';
 import { useSaveMyAnswers } from './api';
 import type { Draft } from './draft';
 import { AboutStep } from './AboutStep';
+import { DeclarationStep } from './DeclarationStep';
 import { HealthStep } from './HealthStep';
-import { aboutFields, checkHealth, healthFields, trainingFields } from './rules';
+import { aboutFields, checkHealth, declarationFields, healthFields, trainingFields } from './rules';
 import type { StepDefinition } from './step';
 import { TrainingStep } from './TrainingStep';
 
@@ -15,6 +16,7 @@ const STEPS: StepDefinition[] = [
   { name: 'about', fields: aboutFields, Questions: AboutStep },
   { name: 'training', fields: trainingFields, Questions: TrainingStep },
   { name: 'health', fields: healthFields, validate: checkHealth, Questions: HealthStep },
+  { name: 'declaration', fields: declarationFields, Questions: DeclarationStep },
 ];
 
 interface DetailsFormProps {
@@ -23,18 +25,21 @@ interface DetailsFormProps {
   initial?: Draft;
   /** The client agreed before and is only changing answers. */
   hasConsent?: boolean;
+  /** Opens the last step: the answers are there, only the declaration is missing. */
+  isDeclarationOnly?: boolean;
   onSaved?: () => void;
 }
 
-/** The questions in three short steps. Nothing is saved before the last one. */
+/** The questions in short steps. Nothing is saved before the last one. */
 export function DetailsForm({
   intro,
   initial = {},
   hasConsent = false,
+  isDeclarationOnly = false,
   onSaved,
 }: DetailsFormProps) {
   const [draft, setDraft] = useState(initial);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(isDeclarationOnly ? STEPS.length - 1 : 0);
   const save = useSaveMyAnswers();
 
   return (
@@ -72,8 +77,7 @@ function StepForm({ index, draft, hasConsent, onChange, onBack, onSubmit }: Step
   const heading = useRef<HTMLHeadingElement>(null);
   const { name, fields, validate, Questions } = STEPS[index]!;
   const form = useForm({ fields, validate, submit: onSubmit });
-  // Before the consent, the health questions are still to come.
-  const isLast = index === STEPS.length - 1 && draft.consent === 'yes';
+  const isLast = index === STEPS.length - 1;
 
   // Every next step starts at the top, also for screen readers.
   useEffect(() => {
@@ -88,8 +92,10 @@ function StepForm({ index, draft, hasConsent, onChange, onBack, onSubmit }: Step
       onSubmit={form.onSubmit}
       onChange={(event) => {
         const values = Object.fromEntries(new FormData(event.currentTarget)) as Draft;
-        // An unticked checkbox is missing from the form data.
-        onChange(name === 'health' ? { consent: undefined, ...values } : values);
+        // An unticked checkbox is missing from the form data. The declaration is
+        // about these answers, so changing one of them takes it back.
+        const unticked = name === 'health' ? ['consent', 'declaration'] : ['declaration'];
+        onChange({ ...Object.fromEntries(unticked.map((box) => [box, undefined])), ...values });
       }}
       className="space-y-6"
     >

@@ -25,6 +25,9 @@ const answers = {
   allergies: 'Latex',
   other_notes: '',
   health_consent: true,
+  declaration_accepted: true,
+  declaration_version: 'v1',
+  declaration_language: 'he',
 };
 
 const save = (
@@ -97,6 +100,49 @@ describe('reading the answers', () => {
   });
 });
 
+describe('the declaration', () => {
+  const declarations = (user: string | null) =>
+    db.as(user, `select client_id, version, language from client_declarations`);
+
+  it('is needed to save the answers', async () => {
+    for (const accepted of [false, null]) {
+      await expect(save(yossi, { declaration_accepted: accepted })).rejects.toThrow(
+        'declaration_required',
+      );
+    }
+    await expect(save(yossi, { declaration_version: null })).rejects.toThrow();
+    expect(await details(yossi)).toEqual([]);
+  });
+
+  it('is visible to the client and their coach only', async () => {
+    for (const user of [noa, dana]) {
+      expect(await declarations(user)).toEqual([{ client_id: noa, version: 'v1', language: 'he' }]);
+    }
+    for (const user of [avi, yossi, admin]) expect(await declarations(user)).toEqual([]);
+    await expect(declarations(null)).rejects.toThrow(DENIED);
+  });
+
+  it('keeps a copy of the answers that the API does not return', async () => {
+    const copies = await db.admin(`select answers from client_declarations where client_id = $1`, [
+      noa,
+    ]);
+    expect(copies).toMatchObject([
+      { answers: { injuries: 'Left knee', allergies: 'Latex', weight_kg: 62.5 } },
+    ]);
+    await expect(db.as(noa, `select answers from client_declarations`)).rejects.toThrow(DENIED);
+    await expect(db.as(dana, `select * from client_declarations`)).rejects.toThrow(DENIED);
+  });
+
+  it('cannot be changed or removed afterwards', async () => {
+    for (const user of [noa, dana]) {
+      await expect(db.as(user, `update client_declarations set version = 'v0'`)).rejects.toThrow(
+        DENIED,
+      );
+      await expect(db.as(user, `delete from client_declarations`)).rejects.toThrow(DENIED);
+    }
+  });
+});
+
 describe('saving the answers', () => {
   it('is only for clients, and only through the function', async () => {
     await expect(save(dana)).rejects.toThrow(DENIED);
@@ -138,6 +184,8 @@ describe('saving the answers', () => {
     await save(noa, { weight_kg: 61 });
     await save(noa, { weight_kg: 60.5 }); // corrects the same day
     expect((await weights(noa)).map(({ weight }) => weight)).toEqual([62.5, 60.5]);
+    // One per save, each with its own copy of the answers.
+    expect(await db.admin(`select id from client_declarations`)).toHaveLength(4);
   });
 });
 
@@ -153,4 +201,5 @@ it('is deleted together with the account', async () => {
   await db.admin(`delete from auth.users where id = $1`, [noa]);
   expect(await db.admin(`select * from client_details`)).toEqual([]);
   expect(await db.admin(`select * from client_weights`)).toEqual([]);
+  expect(await db.admin(`select * from client_declarations`)).toEqual([]);
 });

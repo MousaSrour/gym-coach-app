@@ -96,6 +96,9 @@ function saveMyDetails(args: Record<string, unknown>) {
   backend.tables.client_weights = [
     { ...key, measured_on: '2026-12-15', weight_kg: answers.weight_kg },
   ];
+  backend.tables.client_declarations = [
+    { ...key, version: answers.declaration_version, accepted_at: new Date().toISOString() },
+  ];
 }
 
 /** Covers only the calls the tested screens make. */

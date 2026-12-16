@@ -25,7 +25,8 @@ The interface is in Hebrew (right to left) and English. Everything runs on free 
 - See today's workout right after logging in, or any day of this week and last week
 - Watch the exercise video, read how it is done and see which coach added it
 - Tick each set, with the real reps, time and weight if they want; up to 7 days back
-- Answer a few questions at the first sign-in (body, training, health) and change them at any time
+- Answer a few questions at the first sign-in (body, training, health), declare that the answers are
+  true, and change them at any time
 - Install the app on the phone's home screen
 
 **Admin**
@@ -80,6 +81,7 @@ erDiagram
   PROFILES ||--o{ WORKOUT_LOGS : "client logs"
   PROFILES ||--o| CLIENT_DETAILS : "client answers"
   PROFILES ||--o{ CLIENT_WEIGHTS : "client weighs"
+  PROFILES ||--o{ CLIENT_DECLARATIONS : "client accepts"
   PLAN_EXERCISES |o--o{ WORKOUT_LOGS : "completed as"
 
   PROFILES {
@@ -122,6 +124,11 @@ erDiagram
     text allergies
     timestamptz health_consent_at
   }
+  CLIENT_DECLARATIONS {
+    text version "which text"
+    jsonb answers "copy, not in the API"
+    timestamptz accepted_at
+  }
   CLIENT_WEIGHTS {
     date measured_on
     numeric weight_kg
@@ -145,6 +152,8 @@ All rules are enforced by the database, not only by the screens:
   a client reaches only their own plan and logs.
 - Answers about health are saved only with the client's consent. Only the client and their current
   coach can read them, and they are deleted together with the account.
+- Answers are saved only together with an accepted declaration. Each acceptance is kept with its date,
+  the version of the text and a copy of the answers, and nobody can change it through the app.
 - An admin gets names, emails and an activity summary, but not plans, logged numbers or health
   answers, only whether the questions were answered. Every admin
   action is a database function that checks the role itself.

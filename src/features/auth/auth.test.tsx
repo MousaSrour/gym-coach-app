@@ -2,7 +2,7 @@ import { AuthApiError } from '@supabase/supabase-js';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { answeredDetails } from '@/test/clientAnswers';
+import { finishedSignIn } from '@/test/clientAnswers';
 import { backend, resetBackend, signIn, supabase } from '@/test/fakeSupabase';
 import { renderApp } from '@/test/renderApp';
 import type { Profile } from '@/types/models';
@@ -28,7 +28,7 @@ const coach: Profile = {
 
 beforeEach(() => {
   resetBackend();
-  backend.tables.client_details = [answeredDetails(client.id)];
+  backend.tables = finishedSignIn(client.id);
 });
 
 describe('role-based routing', () => {
