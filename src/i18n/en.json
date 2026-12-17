@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Gym Coach"
+    "name": "Fitnamo"
   },
   "common": {
     "coachName": "Coach: {{name}}",
@@ -22,7 +22,8 @@
     "loadFailed": "Couldn't load this page",
     "next": "Continue",
     "back": "Back",
-    "edit": "Edit"
+    "edit": "Edit",
+    "contact": "Questions? Write to us:"
   },
   "setup": {
     "title": "The app isn't connected yet",
@@ -410,7 +411,7 @@
     "homeEquipment": "What equipment do you have at home?",
     "homeEquipmentHint": "Optional. For example: dumbbells, a band, a mat.",
     "privacyTitle": "Before we ask about your health",
-    "privacyBody": "Your answers help your coach choose exercises that are safe for you. In the app, only you and your coach can see them. The law does not require you to give them, but you can't use the app without them. You can change them at any time.",
+    "privacyBody": "Your answers help your coach choose exercises that are safe for you. In the app, only you and your coach can see them. They are stored by Fitnamo, which operates the app. The law does not require you to give them, but you can't use the app without them. You can change them at any time. For questions and requests: {{contactEmail}}",
     "consent": "I agree that my health details are saved and shown to my coach",
     "consentFirst": "The questions appear here once you agree.",
     "doctorNote": "The app does not replace medical advice. With chest pain, a heart condition, recent surgery or pregnancy, talk to a doctor before you start training.",
@@ -471,7 +472,7 @@
       },
       "privacy": {
         "title": "How my details are used",
-        "body": "My details are saved to build and follow my training plan, and are shown to my coach. The operator of the app also has technical access to the system that stores them. A copy of my answers is kept with this declaration, as a record of what I declared. I have the right to see my details and to ask for them to be corrected or deleted, under the Israeli Protection of Privacy Law, 1981."
+        "body": "My details are stored by Fitnamo, which operates the app, to build and follow my training plan, and are shown to my coach. Fitnamo also has technical access to the system that stores them. A copy of my answers is kept with this declaration, as a record of what I declared. I have the right to see my details and to ask for them to be corrected or deleted, under the Israeli Protection of Privacy Law, 1981. To ask about this: {{contactEmail}}"
       },
       "rights": {
         "title": "My rights are kept",

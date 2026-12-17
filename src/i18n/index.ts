@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { CONTACT_EMAIL } from '@/lib/contact';
 import en from './en.json';
 import he from './he.json';
 import { DEFAULT_LANGUAGE, isLanguage, LANGUAGES, type Language } from './languages';
@@ -38,7 +39,10 @@ void i18n.use(initReactI18next).init({
   resources: { he: { translation: he }, en: { translation: en } },
   lng: storedLanguage() ?? DEFAULT_LANGUAGE,
   fallbackLng: 'en',
-  interpolation: { escapeValue: false }, // React already escapes.
+  interpolation: {
+    escapeValue: false, // React already escapes.
+    defaultVariables: { contactEmail: CONTACT_EMAIL },
+  },
 });
 
 export default i18n;

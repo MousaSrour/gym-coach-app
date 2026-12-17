@@ -1,4 +1,4 @@
-# Gym Coach
+# Fitnamo
 
 A mobile-first web app for a gym coach and their clients. The coach builds a weekly plan for each
 client; clients open it on their phone, watch how each exercise is done and tick off their sets.

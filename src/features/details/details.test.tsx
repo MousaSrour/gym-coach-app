@@ -88,6 +88,7 @@ describe('a new client', () => {
     await next(user);
 
     expect(screen.getByRole('heading', { name: /I am responsible/ })).toBeInTheDocument();
+    expect(screen.getByText(/To ask about this: fitnamo\.comp@gmail\.com/)).toBeInTheDocument();
     const accept = screen.getByRole('checkbox', { name: /read and understood/ });
     expect(accept).not.toBeChecked();
     const finish = screen.getByRole('button', { name: 'Finish' });

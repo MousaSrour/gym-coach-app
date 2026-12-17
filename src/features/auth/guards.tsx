@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet } from 'react-router';
 import { Button } from '@/components/Button';
+import { ContactEmail } from '@/components/ContactEmail';
 import { FullPageMessage } from '@/components/Message';
 import { FullPageSpinner, StartupSpinner } from '@/components/Spinner';
 import type { UserRole } from '@/types/models';
@@ -40,7 +41,12 @@ export function RequireRole({ role }: { role: UserRole }) {
       <FullPageMessage
         title={t('auth.inactiveTitle')}
         body={t(auth.profile.role === 'client' ? 'auth.inactiveBody' : 'auth.inactiveCoachBody')}
-        action={<Button onClick={logOut}>{t('common.logout')}</Button>}
+        action={
+          <div className="space-y-4">
+            <Button onClick={logOut}>{t('common.logout')}</Button>
+            <ContactEmail />
+          </div>
+        }
       />
     );
   }

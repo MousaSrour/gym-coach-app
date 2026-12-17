@@ -62,6 +62,7 @@ describe('role-based routing', () => {
     signIn({ ...client, is_active: false });
     const { user } = renderApp('/');
     expect(await screen.findByText('Your account is paused')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'fitnamo.comp@gmail.com' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Log out' }));
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   });

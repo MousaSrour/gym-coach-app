@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
+import { ContactEmail } from '@/components/ContactEmail';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export function AuthLayout() {
@@ -13,6 +14,9 @@ export function AuthLayout() {
       <main className="flex flex-1 flex-col justify-center py-8">
         <Outlet />
       </main>
+      <footer>
+        <ContactEmail />
+      </footer>
     </div>
   );
 }

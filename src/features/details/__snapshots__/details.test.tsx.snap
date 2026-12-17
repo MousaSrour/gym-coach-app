@@ -16,7 +16,7 @@ exports[`keeps the declaration the same within one version 1`] = `
       "title": "The app is not medical advice",
     },
     "privacy": {
-      "body": "My details are saved to build and follow my training plan, and are shown to my coach. The operator of the app also has technical access to the system that stores them. A copy of my answers is kept with this declaration, as a record of what I declared. I have the right to see my details and to ask for them to be corrected or deleted, under the Israeli Protection of Privacy Law, 1981.",
+      "body": "My details are stored by Fitnamo, which operates the app, to build and follow my training plan, and are shown to my coach. Fitnamo also has technical access to the system that stores them. A copy of my answers is kept with this declaration, as a record of what I declared. I have the right to see my details and to ask for them to be corrected or deleted, under the Israeli Protection of Privacy Law, 1981. To ask about this: {{contactEmail}}",
       "title": "How my details are used",
     },
     "responsibility": {
@@ -46,7 +46,7 @@ exports[`keeps the declaration the same within one version 1`] = `
       "title": "האפליקציה אינה ייעוץ רפואי",
     },
     "privacy": {
-      "body": "הפרטים נשמרים כדי לבנות לי תוכנית אימונים ולעקוב אחריה, והם מוצגים למאמן שלי. גם למפעיל האפליקציה יש גישה טכנית למערכת שבה הם נשמרים. עותק של התשובות נשמר יחד עם ההצהרה הזו, כתיעוד של מה שהצהרתי. יש לי זכות לעיין בפרטים ולבקש לתקן או למחוק אותם, לפי חוק הגנת הפרטיות, התשמ״א-1981.",
+      "body": "הפרטים נשמרים בידי Fitnamo, שמפעילה את האפליקציה, כדי לבנות לי תוכנית אימונים ולעקוב אחריה, והם מוצגים למאמן שלי. יש לה גם גישה טכנית למערכת שבה הם נשמרים. עותק של התשובות נשמר יחד עם ההצהרה הזו, כתיעוד של מה שהצהרתי. יש לי זכות לעיין בפרטים ולבקש לתקן או למחוק אותם, לפי חוק הגנת הפרטיות, התשמ״א-1981. לפניות בנושא: {{contactEmail}}",
       "title": "השימוש בפרטים שלי",
     },
     "responsibility": {
@@ -62,6 +62,6 @@ exports[`keeps the declaration the same within one version 1`] = `
       "title": "הפרטים נכונים ומלאים",
     },
   },
-  "version": "2026-12-16",
+  "version": "2026-12-17",
 }
 `;
