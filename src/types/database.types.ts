@@ -621,6 +621,12 @@ export type Database = {
         | 'band'
         | 'stability_ball'
         | 'medicine_ball'
+        | 'kettlebell'
+        | 'trx'
+        | 'bosu'
+        | 'plyo_box'
+        | 'battle_rope'
+        | 'agility'
         | 'other';
       muscle_group:
         | 'chest'
@@ -633,6 +639,7 @@ export type Database = {
         | 'core'
         | 'cardio'
         | 'full_body'
+        | 'mobility'
         | 'other';
       training_experience: 'none' | 'under_a_year' | 'over_a_year';
       training_goal: 'lose_weight' | 'build_muscle' | 'get_stronger' | 'get_fitter' | 'other';

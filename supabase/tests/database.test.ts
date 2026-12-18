@@ -394,6 +394,8 @@ describe('constraints', () => {
 });
 
 describe('exercise library', () => {
+  // 120 from the first library, 246 added later with the ACE list as a guide.
+  const LIBRARY_SIZE = 366;
   const library = (coachId: string) =>
     db.as<{ id: string; name_en: string; difficulty: number }>(
       coachId,
@@ -401,8 +403,8 @@ describe('exercise library', () => {
     );
 
   it('gives every coach a copy of their own', async () => {
-    expect(await library(coachA)).toHaveLength(120);
-    expect(await library(coachB)).toHaveLength(120);
+    expect(await library(coachA)).toHaveLength(LIBRARY_SIZE);
+    expect(await library(coachB)).toHaveLength(LIBRARY_SIZE);
     const [first] = await library(coachA);
     await db.as(coachA, `update exercises set difficulty = 5 where id = $1`, [first!.id]);
     expect((await library(coachA))[0]!.difficulty).toBe(5);
@@ -415,7 +417,7 @@ describe('exercise library', () => {
 
   it('does not add exercises that the coach already has', async () => {
     await db.admin(`select private.copy_library_to($1)`, [coachA]);
-    expect(await library(coachA)).toHaveLength(120);
+    expect(await library(coachA)).toHaveLength(LIBRARY_SIZE);
   });
 
   it('contains every animation', async () => {
@@ -423,6 +425,19 @@ describe('exercise library', () => {
       ({ animation }) => animation,
     );
     expect(names).toEqual(expect.arrayContaining([...ANIMATION_NAMES]));
+  });
+
+  it('includes the newer kinds of equipment and stretching', async () => {
+    const kinds = await db.as<{ equipment: string; muscle_group: string }>(
+      coachA,
+      `select distinct equipment, muscle_group from exercises
+       where equipment in ('kettlebell', 'trx', 'bosu', 'plyo_box', 'battle_rope', 'agility')
+          or muscle_group = 'mobility'`,
+    );
+    expect(new Set(kinds.map(({ equipment }) => equipment))).toEqual(
+      new Set(['kettlebell', 'trx', 'bosu', 'plyo_box', 'battle_rope', 'agility', 'bodyweight']),
+    );
+    expect(kinds.some(({ muscle_group }) => muscle_group === 'mobility')).toBe(true);
   });
 
   it.each([0, 6])('rejects difficulty %i', async (difficulty) => {

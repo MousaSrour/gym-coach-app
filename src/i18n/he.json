@@ -146,6 +146,7 @@
     "core": "בטן וליבה",
     "cardio": "אירובי",
     "full_body": "כל הגוף",
+    "mobility": "מתיחות וגמישות",
     "other": "אחר"
   },
   "equipment": {
@@ -157,6 +158,12 @@
     "band": "גומיית התנגדות",
     "stability_ball": "כדור פיזיו",
     "medicine_ball": "כדור כוח",
+    "kettlebell": "קטלבל",
+    "trx": "רצועות TRX",
+    "bosu": "בוסו",
+    "plyo_box": "קופסה / מדרגה",
+    "battle_rope": "חבלים כבדים",
+    "agility": "סולם, קונוסים ומשוכות",
     "other": "אחר"
   },
   "exercises": {

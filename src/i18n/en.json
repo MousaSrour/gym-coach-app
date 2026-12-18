@@ -146,6 +146,7 @@
     "core": "Core",
     "cardio": "Cardio",
     "full_body": "Full body",
+    "mobility": "Stretching and mobility",
     "other": "Other"
   },
   "equipment": {
@@ -157,6 +158,12 @@
     "band": "Resistance band",
     "stability_ball": "Stability ball",
     "medicine_ball": "Medicine ball",
+    "kettlebell": "Kettlebell",
+    "trx": "TRX straps",
+    "bosu": "BOSU",
+    "plyo_box": "Box / step",
+    "battle_rope": "Battle ropes",
+    "agility": "Ladder, cones and hurdles",
     "other": "Other"
   },
   "exercises": {

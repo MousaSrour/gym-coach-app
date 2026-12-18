@@ -11,6 +11,7 @@ export const MUSCLE_GROUPS = [
   'core',
   'cardio',
   'full_body',
+  'mobility',
   'other',
 ] as const satisfies MuscleGroup[];
 
@@ -23,6 +24,12 @@ export const EQUIPMENT = [
   'band',
   'stability_ball',
   'medicine_ball',
+  'kettlebell',
+  'trx',
+  'bosu',
+  'plyo_box',
+  'battle_rope',
+  'agility',
   'other',
 ] as const satisfies Equipment[];
 
