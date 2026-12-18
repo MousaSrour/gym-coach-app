@@ -458,9 +458,9 @@ interface Jump {
   /** How far the arms swing, in degrees. */
   swing?: number;
 }
-const inAir = (t: number) => Math.min(1, Math.max(0, (t - 0.3) / 0.4));
+export const inAir = (t: number) => Math.min(1, Math.max(0, (t - 0.3) / 0.4));
 /** One jump with both feet together, from bent knees to bent knees. */
-function jump(t: number, { from, to, height, tuck, swing = 46 }: Jump): Pose {
+export function jump(t: number, { from, to, height, tuck, swing = 46 }: Jump): Pose {
   const air = inAir(t);
   const arc = 4 * air * (1 - air);
   const dip = track(t, [0, 0.8], [0.12, 1], [0.32, 0], [0.66, 0], [0.88, 1], [1, 0.8]);

@@ -130,11 +130,14 @@ export class Mannequin {
     });
   }
 
-  show({ spine, look, arms, legs }: Skeleton): void {
+  show({ spine, look, tilt, arms, legs }: Skeleton): void {
     this.bendTorso(spine);
 
     const collar = spine(0.55);
-    const headUp = collar.up.clone().applyAxisAngle(collar.side, -look);
+    const headUp = collar.up
+      .clone()
+      .applyAxisAngle(collar.side, -look)
+      .applyAxisAngle(collar.forward, -tilt);
     const headForward = collar.forward.clone().applyAxisAngle(collar.side, -look);
     const neckUp = collar.up.clone().add(headUp).normalize();
     place(this.neck, collar.origin, neckUp, headForward);

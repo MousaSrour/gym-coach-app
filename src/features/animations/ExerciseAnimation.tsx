@@ -136,7 +136,7 @@ export function ExerciseAnimation({ motion }: { motion: Motion }) {
         {cue}
       </p>
 
-      <dl className="mt-3 space-y-2">
+      <dl className="mt-3 space-y-2 empty:hidden">
         <MuscleList kind="main" muscles={motion.muscles} />
         <MuscleList kind="helping" muscles={motion.muscles} />
       </dl>
@@ -152,6 +152,8 @@ interface MuscleListProps {
 
 function MuscleList({ kind, muscles }: MuscleListProps) {
   const { t } = useTranslation();
+  // A stretch has none.
+  if (muscles[kind].length === 0) return null;
   return (
     <div className="relative ps-6">
       <dt className="font-medium">

@@ -13,6 +13,7 @@ import { cardio } from './cardio';
 import { chest } from './chest';
 import { core } from './core';
 import { dumbbellExercises } from './dumbbell';
+import { floorWork } from './floorWork';
 import { fullBody } from './fullBody';
 import { glutes } from './glutes';
 import { legMachines } from './legMachines';
@@ -23,6 +24,7 @@ import { planks } from './planks';
 import { shoulders } from './shoulders';
 import { squats } from './squats';
 import { stabilityBall } from './stabilityBall';
+import { stretches } from './stretches';
 import { trx } from './trx';
 import { upper } from './upper';
 
@@ -52,4 +54,6 @@ export const MOTIONS: Record<AnimationName, Motion> = {
   ...barbellExercises,
   ...dumbbellExercises,
   ...bandCombos,
+  ...floorWork,
+  ...stretches,
 };

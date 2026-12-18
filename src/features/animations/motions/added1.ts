@@ -40,7 +40,7 @@ const lunging: WorkedMuscles = {
 // Lower body -----------------------------------------------------------------
 
 /** The left foot steps forward into a lunge and back again. */
-const forwardLungePose = (p: number): Body => {
+export const forwardLungePose = (p: number): Body => {
   const lift = 0.06 * Math.sin(Math.PI * Math.min(1, p * 1.6));
   const reach = track(p, [0, 0], [0.6, 1]);
   const heel = track(p, [0.15, 0], [0.8, 1]);

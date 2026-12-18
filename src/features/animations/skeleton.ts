@@ -79,6 +79,8 @@ export interface Pose {
   shrug?: number;
   /** Tilts the head back, to look up. */
   look?: number;
+  /** Tilts the head towards the person's left shoulder. */
+  tilt?: number;
   /** Left, then right. */
   arms: [Arm, Arm];
   legs: [Leg, Leg];
@@ -115,6 +117,7 @@ export interface Skeleton {
   pose: Pose;
   spine: (height: number) => Frame;
   look: number;
+  tilt: number;
   arms: [SolvedArm, SolvedArm];
   legs: [SolvedLeg, SolvedLeg];
 }
@@ -253,6 +256,7 @@ export function solve(pose: Pose): Skeleton {
     pose,
     spine,
     look: degToRad(pose.look ?? 0),
+    tilt: degToRad(pose.tilt ?? 0),
     arms: [solveArm(pose.arms[0], shoulders, 1), solveArm(pose.arms[1], shoulders, -1)],
     legs: [solveLeg(pose.legs[0], hips, 1), solveLeg(pose.legs[1], hips, -1)],
   };
@@ -284,6 +288,7 @@ export const mirrorPose = (pose: Pose): Pose => ({
   hips: flip(pose.hips),
   twist: -(pose.twist ?? 0),
   roll: -(pose.roll ?? 0),
+  tilt: -(pose.tilt ?? 0),
   arms: [mirrorArm(pose.arms[1]), mirrorArm(pose.arms[0])],
   legs: [mirrorLeg(pose.legs[1]), mirrorLeg(pose.legs[0])],
 });
