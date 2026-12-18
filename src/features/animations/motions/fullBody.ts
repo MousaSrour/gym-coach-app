@@ -239,9 +239,9 @@ const powerClean: Motion = {
   ],
 };
 
-const HEAVY_BALL = 0.14;
+export const HEAVY_BALL = 0.14;
 /** The ball is in the hands, except between two moments, when it flies on its own. */
-function thrown(
+export function thrown(
   pose: (time: number) => Pose,
   leaves: number,
   returns: number,
@@ -254,7 +254,8 @@ function thrown(
       : flight((time - leaves) / (returns - leaves), from!, to!),
   );
 }
-const onBall = HEAVY_BALL + 0.012;
+/** How far from the middle of the ball each hand is. */
+export const onBall = HEAVY_BALL + 0.012;
 
 const slamPose = (t: number): Pose => {
   const heel = track(t, [0.12, 0], [0.27, 30], [0.4, 0]);
@@ -271,7 +272,17 @@ const slamPose = (t: number): Pose => {
     both(
       onBall,
       track(t, [0, 1.08], [0.27, 1.95], [0.47, 0.75], [0.55, 0.62], [0.7, 0.15], [0.98, 1.08]),
-      track(t, [0, 0.27], [0.27, 0], [0.38, 0.42], [0.47, 0.5], [0.7, 0.42], [0.98, 0.27]),
+      // Around the face on the way up.
+      track(
+        t,
+        [0, 0.3],
+        [0.14, 0.4],
+        [0.27, 0],
+        [0.38, 0.42],
+        [0.47, 0.5],
+        [0.7, 0.42],
+        [0.98, 0.3],
+      ),
     ),
     v(0.8, -0.6, 0),
     v(-1, 0, 0),

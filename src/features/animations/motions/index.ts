@@ -15,8 +15,11 @@ import { glutes } from './glutes';
 import { legMachines } from './legMachines';
 import { legs } from './legs';
 import { machines } from './machines';
+import { medicineBall } from './medicineBall';
+import { planks } from './planks';
 import { shoulders } from './shoulders';
 import { squats } from './squats';
+import { stabilityBall } from './stabilityBall';
 import { trx } from './trx';
 import { upper } from './upper';
 
@@ -40,4 +43,7 @@ export const MOTIONS: Record<AnimationName, Motion> = {
   ...agility,
   ...bandExercises,
   ...machines,
+  ...planks,
+  ...medicineBall,
+  ...stabilityBall,
 };
