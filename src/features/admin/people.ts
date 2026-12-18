@@ -7,7 +7,7 @@ const hasTrained = (client: Person) => client.workouts_in_week > 0;
 
 /** The numbers and names on the overview. Paused people don't count. */
 export function summarize(people: Person[]) {
-  const active = people.filter((person) => person.is_active);
+  const active = people.filter((person) => person.is_active && !person.awaiting_approval);
   const clients = clientsOf(active);
   return {
     coachCount: coachesOf(active).length,

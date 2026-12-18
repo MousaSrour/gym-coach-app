@@ -61,7 +61,20 @@
     "inactiveTitle": "Your account is paused",
     "inactiveBody": "Contact your coach to get access again.",
     "joinWelcomeCoach": "Hi {{client}}! {{coach}} invited you to join as a coach.",
-    "inactiveCoachBody": "Contact the gym manager to get access again."
+    "inactiveCoachBody": "Contact the gym manager to get access again.",
+    "coachDetailsTitle": "Professional details",
+    "coachDetailsBody": "The admin reads these details and approves the account.",
+    "phone": "Phone",
+    "certification": "Certification",
+    "certificationHint": "For example: gym instructor, Wingate",
+    "certificationNumber": "Certificate number",
+    "gym": "Gym",
+    "city": "City",
+    "bio": "A few words about you",
+    "bioHint": "Experience, specialties, training style.",
+    "awaitingTitle": "Your account is waiting for approval",
+    "awaitingBody": "We have your details. Once the admin approves the account, you can log in and invite clients.",
+    "optionalLabel": "{{label}} (optional)"
   },
   "errors": {
     "required": "This field is required",
@@ -109,7 +122,8 @@
     "watchVideo": "Watch the video",
     "next": "Next:",
     "unavailableTitle": "This workout is not available",
-    "unavailableBody": "It may be too old, or your coach may have changed the plan."
+    "unavailableBody": "It may be too old, or your coach may have changed the plan.",
+    "nextWeek": "Next week"
   },
   "nav": {
     "label": "Main menu",
@@ -278,7 +292,26 @@
     "copyAction": "Copy",
     "copyNotEmpty": "That day already has exercises. Copying will replace them.",
     "copyReplace": "Replace",
-    "addedBy": "Added by"
+    "addedBy": "Added by",
+    "weekOf": "Week {{week}} of {{weeks}}",
+    "everyWeek": "The same plan every week",
+    "planLength_one": "1-week plan",
+    "planLength_other": "{{count}}-week plan",
+    "passed": "passed",
+    "pastTitle": "This day has passed",
+    "pastBody": "Days that have passed can't be changed. What the client did is in the history.",
+    "toHistory": "This week's history",
+    "repeatsEvery": "Week {{week}} of {{weeks}}. A change here applies every coming time this day runs.",
+    "lengthTitle": "Plan length",
+    "lengthBody": "A plan can last up to 4 weeks that repeat, with different days in each week.",
+    "weeksLabel": "Number of weeks",
+    "weeks_one": "1 week",
+    "weeks_other": "{{count}} weeks",
+    "currentWeekLabel": "Which week runs this week?",
+    "currentWeekHint": "The next weeks follow in order.",
+    "weekNumber": "Week {{week}}",
+    "weeksRemoved": "The exercises of week {{weeks}} will be deleted. Sets already logged are kept.",
+    "copyToWeek": "Week"
   },
   "history": {
     "previousWeek": "Previous week",
@@ -325,7 +358,14 @@
     "nobody": "Nobody",
     "resumeBody": "They can log in and use the app again.",
     "hasDetails": "Answered the sign-in questions",
-    "noDetails": "Hasn't answered the sign-in questions yet"
+    "noDetails": "Hasn't answered the sign-in questions yet",
+    "pendingTitle": "Waiting for approval",
+    "pendingBody": "These coaches joined through an invite link. They can only start once approved.",
+    "joinedOn": "Joined on {{date}}",
+    "notGiven": "Not given",
+    "approve": "Approve coach",
+    "approveTitle": "Approve {{name}}?",
+    "approveBody": "Once approved, {{name}} can log in, invite clients and build their plans."
   },
   "animation": {
     "label": "3D animation of the exercise",

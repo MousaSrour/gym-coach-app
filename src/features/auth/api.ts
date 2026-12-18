@@ -39,12 +39,23 @@ export async function checkInvite(code: string): Promise<InviteInfo | null> {
   return data[0] ?? null;
 }
 
+/** What a coach tells about themselves when joining. The admin reads it before approving. */
+export interface CoachJoinDetails {
+  phone: string;
+  certification: string;
+  certification_number: string;
+  gym: string;
+  city: string;
+  bio: string;
+}
+
 interface JoinInput {
   email: string;
   password: string;
   fullName: string;
   inviteCode: string;
   locale: string;
+  coach?: CoachJoinDetails;
 }
 
 /** The database trigger `handle_new_user` validates the invite and creates the profile. */
@@ -53,7 +64,12 @@ export async function joinWithInvite(input: JoinInput): Promise<{ needsConfirmat
     email: input.email,
     password: input.password,
     options: {
-      data: { full_name: input.fullName, invite_code: input.inviteCode, locale: input.locale },
+      data: {
+        ...input.coach,
+        full_name: input.fullName,
+        invite_code: input.inviteCode,
+        locale: input.locale,
+      },
     },
   });
   if (error) throw error;

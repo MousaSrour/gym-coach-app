@@ -36,6 +36,20 @@ export function RequireRole({ role }: { role: UserRole }) {
       />
     );
   }
+  if (auth.profile.awaiting_approval) {
+    return (
+      <FullPageMessage
+        title={t('auth.awaitingTitle')}
+        body={t('auth.awaitingBody')}
+        action={
+          <div className="space-y-4">
+            <Button onClick={logOut}>{t('common.logout')}</Button>
+            <ContactEmail />
+          </div>
+        }
+      />
+    );
+  }
   if (!auth.profile.is_active) {
     return (
       <FullPageMessage

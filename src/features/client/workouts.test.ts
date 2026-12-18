@@ -15,11 +15,12 @@ it.each([
 });
 
 it.each(['2026-12-13', '2026-12-15', '2026-12-19'])(
-  'on %s, every date that can be logged is visible',
+  'on %s, every date that can be logged, and next week, is visible',
   (today) => {
-    expect(visibleRange(today)).toEqual({ from: '2026-12-06', to: '2026-12-19' });
+    expect(visibleRange(today)).toEqual({ from: '2026-12-06', to: '2026-12-26' });
     expect(isVisible('2026-12-06', today)).toBe(true);
-    expect(isVisible('2026-12-20', today)).toBe(false);
+    expect(isVisible('2026-12-26', today)).toBe(true);
+    expect(isVisible('2026-12-27', today)).toBe(false);
   },
 );
 

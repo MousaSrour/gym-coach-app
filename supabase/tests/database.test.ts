@@ -349,11 +349,11 @@ describe('plan functions', () => {
 
   it('copies to another client and only overwrites when told to', async () => {
     const copy = (coach: string, client: string, replace: boolean) =>
-      db.as<{ id: string }>(coach, `select copy_plan_day($1, $2, 3::smallint, $3) as id`, [
-        source,
-        client,
-        replace,
-      ]);
+      db.as<{ id: string }>(
+        coach,
+        `select copy_plan_day($1, $2, 1::smallint, 3::smallint, $3) as id`,
+        [source, client, replace],
+      );
 
     const [target] = await copy(coachA, clientA2, false);
     expect(await order(target!.id)).toHaveLength(3);

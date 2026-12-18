@@ -17,6 +17,7 @@ const person = (id: string, name: string, details: Partial<Person> = {}): Person
   created_at: '2026-01-01T00:00:00Z',
   training_days: 3,
   last_workout_on: '2026-12-14',
+  awaiting_approval: false,
   workouts_in_week: 2,
   has_details: true,
   ...details,

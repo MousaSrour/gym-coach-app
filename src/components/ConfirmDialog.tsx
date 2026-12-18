@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   onConfirm: () => Promise<unknown>;
   onClose: () => void;
+  /** Red for actions that take something away, the usual colour for the others. */
+  tone?: 'danger' | 'primary';
 }
 
 /** Asks before an action and stays open, with a message, if the action fails. */
@@ -20,6 +22,7 @@ export function ConfirmDialog({
   confirmLabel,
   onConfirm,
   onClose,
+  tone = 'danger',
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const action = useMutation({ mutationFn: onConfirm, onSuccess: onClose });
@@ -32,7 +35,7 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" isLoading={action.isPending} onClick={() => action.mutate()}>
+          <Button variant={tone} isLoading={action.isPending} onClick={() => action.mutate()}>
             {confirmLabel}
           </Button>
         </div>

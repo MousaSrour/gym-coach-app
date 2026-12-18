@@ -17,7 +17,9 @@ interface MoveClientDialogProps {
 export function MoveClientDialog({ client, coaches, onClose }: MoveClientDialogProps) {
   const { t } = useTranslation();
   const move = useMoveClient();
-  const options = coaches.filter((coach) => coach.is_active && coach.id !== client.coach_id);
+  const options = coaches.filter(
+    (coach) => coach.is_active && !coach.awaiting_approval && coach.id !== client.coach_id,
+  );
   const [coachId, setCoachId] = useState(options[0]?.id);
   const current = coaches.find(({ id }) => id === client.coach_id)?.full_name;
 

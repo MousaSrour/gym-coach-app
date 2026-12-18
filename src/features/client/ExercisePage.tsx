@@ -25,7 +25,7 @@ export function ExercisePage() {
   if (!isVisible(date, today)) return <DayUnavailable />;
   if (!data) return error ? <LoadError error={error} onRetry={retry} /> : <Spinner />;
 
-  const items = planDayOn(data.days, date)?.items ?? [];
+  const items = planDayOn(data.days, data.schedule, date)?.items ?? [];
   const index = items.findIndex(({ id }) => id === itemId);
   const item = items[index];
   if (!item) return <DayUnavailable />;

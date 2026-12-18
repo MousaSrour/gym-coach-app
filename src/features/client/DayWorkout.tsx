@@ -15,7 +15,7 @@ export function DayWorkout({ date }: { date: string }) {
   const { data, error, retry, today, logSet } = useWorkouts();
   if (!data) return error ? <LoadError error={error} onRetry={retry} /> : <Spinner />;
 
-  const day = planDayOn(data.days, date);
+  const day = planDayOn(data.days, data.schedule, date);
   const items = day?.items ?? [];
   const canLog = isLoggable(date, today);
 

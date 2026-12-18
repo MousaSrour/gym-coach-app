@@ -61,7 +61,20 @@
     "inactiveTitle": "החשבון מושהה",
     "inactiveBody": "כדי לחזור להתאמן, יש לפנות למאמן.",
     "joinWelcomeCoach": "היי {{client}}! הוזמנת להצטרף כמאמן על ידי {{coach}}.",
-    "inactiveCoachBody": "כדי לקבל שוב גישה, יש לפנות למנהל המכון."
+    "inactiveCoachBody": "כדי לקבל שוב גישה, יש לפנות למנהל המכון.",
+    "coachDetailsTitle": "פרטים מקצועיים",
+    "coachDetailsBody": "מנהל המערכת יקרא את הפרטים ויאשר את החשבון.",
+    "phone": "טלפון",
+    "certification": "הסמכה",
+    "certificationHint": "למשל: מדריך חדר כושר, וינגייט",
+    "certificationNumber": "מספר תעודה",
+    "gym": "מכון כושר",
+    "city": "עיר",
+    "bio": "כמה מילים עליך",
+    "bioHint": "ניסיון, התמחות, סגנון אימון.",
+    "awaitingTitle": "החשבון ממתין לאישור",
+    "awaitingBody": "קיבלנו את הפרטים שלך. אחרי שמנהל המערכת יאשר את החשבון, אפשר יהיה להתחבר ולהזמין מתאמנים.",
+    "optionalLabel": "{{label}} (לא חובה)"
   },
   "errors": {
     "required": "שדה חובה",
@@ -109,7 +122,8 @@
     "watchVideo": "לצפייה בסרטון",
     "next": "הבא:",
     "unavailableTitle": "האימון הזה לא זמין",
-    "unavailableBody": "ייתכן שהוא ישן מדי או שהמאמן שינה את התוכנית."
+    "unavailableBody": "ייתכן שהוא ישן מדי או שהמאמן שינה את התוכנית.",
+    "nextWeek": "השבוע הבא"
   },
   "nav": {
     "label": "תפריט ראשי",
@@ -282,7 +296,28 @@
     "copyAction": "העתקה",
     "copyNotEmpty": "ביום הזה כבר יש תרגילים. ההעתקה תחליף אותם.",
     "copyReplace": "החלפה",
-    "addedBy": "נוסף על ידי"
+    "addedBy": "נוסף על ידי",
+    "weekOf": "שבוע {{week}} מתוך {{weeks}}",
+    "everyWeek": "אותה תוכנית בכל שבוע",
+    "planLength_one": "תוכנית של שבוע אחד",
+    "planLength_two": "תוכנית של שבועיים",
+    "planLength_other": "תוכנית של {{count}} שבועות",
+    "passed": "עבר",
+    "pastTitle": "היום הזה כבר עבר",
+    "pastBody": "אי אפשר לשנות ימים שעברו. מה שהמתאמן ביצע מופיע בהיסטוריה.",
+    "toHistory": "להיסטוריה של השבוע",
+    "repeatsEvery": "שבוע {{week}} מתוך {{weeks}}. שינוי כאן חל על כל הפעמים הבאות של היום הזה.",
+    "lengthTitle": "אורך התוכנית",
+    "lengthBody": "התוכנית יכולה להימשך עד 4 שבועות שחוזרים שוב ושוב, ובכל שבוע אפשר לתכנן ימים אחרים.",
+    "weeksLabel": "מספר שבועות",
+    "weeks_one": "שבוע אחד",
+    "weeks_two": "שבועיים",
+    "weeks_other": "{{count}} שבועות",
+    "currentWeekLabel": "איזה שבוע רץ השבוע?",
+    "currentWeekHint": "השבועות הבאים ימשיכו לפי הסדר.",
+    "weekNumber": "שבוע {{week}}",
+    "weeksRemoved": "התרגילים של שבוע {{weeks}} יימחקו. סטים שכבר נרשמו יישמרו.",
+    "copyToWeek": "שבוע"
   },
   "history": {
     "previousWeek": "השבוע הקודם",
@@ -332,7 +367,14 @@
     "nobody": "אין",
     "resumeBody": "הכניסה לאפליקציה והשימוש בה יחזרו.",
     "hasDetails": "שאלון ההצטרפות מולא",
-    "noDetails": "שאלון ההצטרפות עדיין לא מולא"
+    "noDetails": "שאלון ההצטרפות עדיין לא מולא",
+    "pendingTitle": "ממתינים לאישור",
+    "pendingBody": "המאמנים האלה הצטרפו דרך קישור הזמנה. הם יוכלו לעבוד רק אחרי אישור.",
+    "joinedOn": "הצטרף ב-{{date}}",
+    "notGiven": "לא צוין",
+    "approve": "אישור המאמן",
+    "approveTitle": "לאשר את {{name}}?",
+    "approveBody": "אחרי האישור, {{name}} יוכל להתחבר, להזמין מתאמנים ולבנות להם תוכניות."
   },
   "animation": {
     "label": "הדמיה תלת־ממדית של התרגיל",

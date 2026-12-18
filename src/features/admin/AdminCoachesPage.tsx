@@ -8,6 +8,7 @@ import { Message } from '@/components/Message';
 import { PageHeader } from '@/components/PageHeader';
 import { InviteDialog } from '@/features/clients/InviteDialog';
 import { OpenInvites } from '@/features/clients/OpenInvites';
+import { PendingCoaches } from './PendingCoaches';
 import { PeopleData } from './PeopleData';
 import { clientsOf, coachesOf } from './people';
 import { PersonCard } from './PersonCard';
@@ -28,35 +29,43 @@ export function AdminCoachesPage() {
       />
       <PeopleData>
         {(people) => {
-          const coaches = coachesOf(people);
-          if (coaches.length === 0) {
-            return <Message title={t('admin.coachesEmpty')} body={t('admin.coachesEmptyBody')} />;
-          }
+          const all = coachesOf(people);
+          const pending = all.filter((coach) => coach.awaiting_approval);
+          const coaches = all.filter((coach) => !coach.awaiting_approval);
           return (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {coaches.map((coach) => {
-                const clients = clientsOf(people).filter(({ coach_id }) => coach_id === coach.id);
-                const trained = clients.filter(({ workouts_in_week }) => workouts_in_week > 0);
-                return (
-                  <PersonCard
-                    key={coach.id}
-                    person={coach}
-                    details={[
-                      t('admin.clientCount', { count: clients.length }),
-                      t('admin.trainedCount', { value: trained.length }),
-                    ]}
-                    action={
-                      <Link
-                        to={`/admin/clients?coach=${coach.id}`}
-                        className={buttonClass('secondary')}
-                      >
-                        {t('admin.showClients')}
-                      </Link>
-                    }
-                  />
-                );
-              })}
-            </ul>
+            <>
+              <PendingCoaches coaches={pending} />
+              {coaches.length === 0 ? (
+                <Message title={t('admin.coachesEmpty')} body={t('admin.coachesEmptyBody')} />
+              ) : (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {coaches.map((coach) => {
+                    const clients = clientsOf(people).filter(
+                      ({ coach_id }) => coach_id === coach.id,
+                    );
+                    const trained = clients.filter(({ workouts_in_week }) => workouts_in_week > 0);
+                    return (
+                      <PersonCard
+                        key={coach.id}
+                        person={coach}
+                        details={[
+                          t('admin.clientCount', { count: clients.length }),
+                          t('admin.trainedCount', { value: trained.length }),
+                        ]}
+                        action={
+                          <Link
+                            to={`/admin/clients?coach=${coach.id}`}
+                            className={buttonClass('secondary')}
+                          >
+                            {t('admin.showClients')}
+                          </Link>
+                        }
+                      />
+                    );
+                  })}
+                </ul>
+              )}
+            </>
           );
         }}
       </PeopleData>

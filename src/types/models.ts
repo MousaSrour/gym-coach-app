@@ -8,6 +8,7 @@ export type MuscleGroup = Database['public']['Enums']['muscle_group'];
 export type Equipment = Database['public']['Enums']['equipment'];
 export type Exercise = Tables['exercises']['Row'];
 export type Invite = Tables['invites']['Row'];
+export type CoachDetails = Tables['coach_details']['Row'];
 export type ClientDetails = Tables['client_details']['Row'];
 /** Without the copy of the answers, which the API does not return. */
 export type ClientDeclaration = Omit<Tables['client_declarations']['Row'], 'answers'>;

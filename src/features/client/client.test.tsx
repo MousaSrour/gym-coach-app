@@ -266,7 +266,7 @@ describe('week', () => {
     expect(await screen.findByRole('heading', { name: 'Monday, December 7' })).toBeInTheDocument();
   });
 
-  it.each(['2026-12-05', '2026-12-20', 'nonsense'])('does not open %s', async (date) => {
+  it.each(['2026-12-05', '2026-12-27', 'nonsense'])('does not open %s', async (date) => {
     renderApp(`/day/${date}`);
     expect(await screen.findByText('This workout is not available')).toBeInTheDocument();
   });

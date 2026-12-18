@@ -21,12 +21,18 @@ export function CopyDayDialog({ source, clients, onCopied, onClose }: CopyDayDia
   const copy = useCopyDay(source.id);
   const [clientId, setClientId] = useState(source.client_id);
   const [dayOfWeek, setDayOfWeek] = useState((source.day_of_week + 1) % 7);
+  const [chosenWeek, setWeekNumber] = useState(source.week_number);
+  const weeks = clients.find(({ id }) => id === clientId)?.plan_weeks ?? 1;
+  const weekNumber = Math.min(chosenWeek, weeks);
 
-  const isSameDay = clientId === source.client_id && dayOfWeek === source.day_of_week;
+  const isSameDay =
+    clientId === source.client_id &&
+    weekNumber === source.week_number &&
+    dayOfWeek === source.day_of_week;
   const needsReplace = isRaised(copy.error, 'target_not_empty');
   const submit = (replace: boolean) =>
     copy.mutate(
-      { clientId, dayOfWeek, replace },
+      { clientId, weekNumber, dayOfWeek, replace },
       { onSuccess: (_result, target) => onCopied(target) },
     );
 
@@ -47,6 +53,22 @@ export function CopyDayDialog({ source, clients, onCopied, onClose }: CopyDayDia
             </option>
           ))}
         </SelectField>
+        {weeks > 1 && (
+          <SelectField
+            label={t('plan.copyToWeek')}
+            value={weekNumber}
+            onChange={(event) => {
+              setWeekNumber(Number(event.target.value));
+              copy.reset();
+            }}
+          >
+            {Array.from({ length: weeks }, (_, index) => index + 1).map((week) => (
+              <option key={week} value={week}>
+                {t('plan.weekNumber', { week })}
+              </option>
+            ))}
+          </SelectField>
+        )}
         <SelectField
           label={t('plan.copyToDay')}
           hint={isSameDay ? t('plan.copySameDay') : undefined}

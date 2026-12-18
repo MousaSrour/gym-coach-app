@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
+import type { CoachDetails } from '@/types/models';
 
 type Row = Database['public']['Functions']['admin_people']['Returns'][number];
 
@@ -32,6 +33,20 @@ export const useSetActive = () =>
   usePeopleMutation(async ({ id, isActive }: { id: string; isActive: boolean }) => {
     await supabase.rpc('admin_set_active', { p_user_id: id, p_is_active: isActive }).throwOnError();
   });
+
+export const useApproveCoach = () =>
+  usePeopleMutation(async (coachId: string) => {
+    await supabase.rpc('admin_approve_coach', { p_coach_id: coachId }).throwOnError();
+  });
+
+async function fetchCoachDetails(): Promise<CoachDetails[]> {
+  const { data } = await supabase.from('coach_details').select('*').throwOnError();
+  return data;
+}
+
+/** What coaches wrote about themselves when they joined. */
+export const useCoachDetails = () =>
+  useQuery({ queryKey: [...PEOPLE_KEY, 'coach-details'], queryFn: fetchCoachDetails });
 
 export const useMoveClient = () =>
   usePeopleMutation(async ({ clientId, coachId }: { clientId: string; coachId: string }) => {

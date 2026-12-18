@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
+import { buttonClass } from '@/components/buttonClass';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
 import { Message } from '@/components/Message';
+import { formatDate, weekdayOf, weekStart } from '@/lib/dates';
 import { dbErrorKey } from '@/lib/errors';
-import { weekdayName } from '@/lib/weekdays';
 import type { Profile } from '@/types/models';
 import { AddItemDialog } from './AddItemDialog';
 import {
@@ -33,26 +35,60 @@ type OpenDialog =
 
 interface DayEditorProps {
   clientId: string;
-  dayOfWeek: number;
+  date: string;
+  today: string;
+  /** The week of the plan that runs on this date, and how many weeks the plan has. */
+  weekNumber: number;
+  weeks: number;
   day: PlanDayWithItems | undefined;
   clients: Profile[];
   onCopied: (target: CopyTarget) => void;
 }
 
-export function DayEditor({ clientId, dayOfWeek, day, clients, onCopied }: DayEditorProps) {
+export function DayEditor(props: DayEditorProps) {
+  return props.date < props.today ? <PastDay {...props} /> : <OpenDay {...props} />;
+}
+
+/** Days that have passed can't change: what the client did is in the history. */
+function PastDay({ clientId, date }: DayEditorProps) {
   const { t, i18n } = useTranslation();
+  return (
+    <section aria-labelledby="day-heading">
+      <h2 id="day-heading" className="mb-4 text-xl font-bold">
+        {formatDate(date, i18n.language, { weekday: true })}
+      </h2>
+      <Message
+        title={t('plan.pastTitle')}
+        body={t('plan.pastBody')}
+        action={
+          <Link
+            to={`/coach/clients/${clientId}/history?week=${weekStart(date)}`}
+            className={buttonClass('secondary')}
+          >
+            {t('plan.toHistory')}
+          </Link>
+        }
+      />
+    </section>
+  );
+}
+
+function OpenDay({ clientId, date, weekNumber, weeks, day, clients, onCopied }: DayEditorProps) {
+  const { t, i18n } = useTranslation();
+  const dayOfWeek = weekdayOf(date);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const close = () => setDialog(null);
 
-  const saveDay = useSaveDay({ clientId, dayOfWeek, day });
+  const ref = { clientId, weekNumber, dayOfWeek, day };
+  const saveDay = useSaveDay(ref);
   const clearDay = useClearDay(clientId);
-  const addItem = useAddItem({ clientId, dayOfWeek, day });
+  const addItem = useAddItem(ref);
   const updateItem = useUpdateItem(clientId);
   const removeItem = useRemoveItem(clientId);
   const reorder = useReorderItems(clientId);
 
   const items = day?.items ?? [];
-  const weekday = weekdayName(dayOfWeek, i18n.language);
+  const weekday = formatDate(date, i18n.language, { weekday: true });
 
   function move(index: number, offset: -1 | 1) {
     const ids = moveItem(items, index, offset).map((item) => item.id);
@@ -72,6 +108,11 @@ export function DayEditor({ clientId, dayOfWeek, day, clients, onCopied }: DayEd
               </>
             )}
           </h2>
+          {weeks > 1 && (
+            <p className="text-sm text-stone-600">
+              {t('plan.repeatsEvery', { week: weekNumber, weeks })}
+            </p>
+          )}
           {day?.notes && (
             <p dir="auto" className="mt-1 whitespace-pre-line text-stone-600">
               {day.notes}

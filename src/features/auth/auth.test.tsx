@@ -17,6 +17,9 @@ const client: Profile = {
   is_active: true,
   locale: 'en',
   created_at: '2026-01-01T00:00:00Z',
+  awaiting_approval: false,
+  plan_weeks: 1,
+  plan_starts_on: '2026-12-13',
 };
 const coach: Profile = {
   ...client,

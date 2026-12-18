@@ -26,6 +26,9 @@ export function signIn(profile: Profile): void {
   listeners.forEach((listener) => listener('SIGNED_IN', backend.session));
 }
 
+/** A plan of one week, unless a test says otherwise. */
+const PLAN_DEFAULTS = { plan_weeks: 1, plan_starts_on: '2026-12-13', awaiting_approval: false };
+
 /** Supports the filters the app uses, on the rows in `backend.tables`. */
 const query = (table: string) => {
   const filters: ((row: Row) => boolean)[] = [];
@@ -55,12 +58,19 @@ const query = (table: string) => {
     throwOnError: async () => {
       await Promise.resolve();
       if (table === 'profiles' && isSingle) {
-        if (!backend.profile) throw new Error('no profile');
-        return { data: backend.profile };
+        const row = (backend.tables.profiles ?? []).find((profile) =>
+          filters.every((filter) => filter(profile)),
+        );
+        if (!row && !backend.profile) throw new Error('no profile');
+        return { data: { ...PLAN_DEFAULTS, ...(row ?? backend.profile) } };
       }
-      const rows = backend.tables[table] ?? [];
+      // Rows written before plans had weeks belong to week 1.
+      const rows = (backend.tables[table] ?? []).map((row) =>
+        table === 'plan_days' ? { week_number: 1, ...row } : row,
+      );
       const matches = (row: Row) => filters.every((filter) => filter(row));
-      if (isDelete) backend.tables[table] = rows.filter((row) => !matches(row));
+      if (isDelete)
+        backend.tables[table] = (backend.tables[table] ?? []).filter((row) => !matches(row));
       return { data: rows.filter(matches) };
     },
   };

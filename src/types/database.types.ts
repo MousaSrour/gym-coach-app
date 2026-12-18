@@ -104,6 +104,47 @@ export type Database = {
           },
         ];
       };
+      coach_details: {
+        Row: {
+          bio: string;
+          certification: string;
+          certification_number: string;
+          city: string;
+          coach_id: string;
+          created_at: string;
+          gym: string;
+          phone: string;
+        };
+        Insert: {
+          bio?: string;
+          certification?: string;
+          certification_number?: string;
+          city?: string;
+          coach_id: string;
+          created_at?: string;
+          gym?: string;
+          phone?: string;
+        };
+        Update: {
+          bio?: string;
+          certification?: string;
+          certification_number?: string;
+          city?: string;
+          coach_id?: string;
+          created_at?: string;
+          gym?: string;
+          phone?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'coach_details_coach_id_fkey';
+            columns: ['coach_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       client_weights: {
         Row: {
           client_id: string;
@@ -240,6 +281,7 @@ export type Database = {
           id: string;
           notes: string;
           title: string;
+          week_number: number;
         };
         Insert: {
           client_id: string;
@@ -249,6 +291,7 @@ export type Database = {
           id?: string;
           notes?: string;
           title?: string;
+          week_number?: number;
         };
         Update: {
           client_id?: string;
@@ -258,6 +301,7 @@ export type Database = {
           id?: string;
           notes?: string;
           title?: string;
+          week_number?: number;
         };
         Relationships: [
           {
@@ -342,8 +386,11 @@ export type Database = {
           created_at: string;
           full_name: string;
           id: string;
+          awaiting_approval: boolean;
           is_active: boolean;
           locale: string;
+          plan_starts_on: string;
+          plan_weeks: number;
           role: Database['public']['Enums']['user_role'];
         };
         Insert: {
@@ -351,8 +398,11 @@ export type Database = {
           created_at?: string;
           full_name: string;
           id: string;
+          awaiting_approval?: boolean;
           is_active?: boolean;
           locale?: string;
+          plan_starts_on?: string;
+          plan_weeks?: number;
           role: Database['public']['Enums']['user_role'];
         };
         Update: {
@@ -360,8 +410,11 @@ export type Database = {
           created_at?: string;
           full_name?: string;
           id?: string;
+          awaiting_approval?: boolean;
           is_active?: boolean;
           locale?: string;
+          plan_starts_on?: string;
+          plan_weeks?: number;
           role?: Database['public']['Enums']['user_role'];
         };
         Relationships: [
@@ -468,9 +521,14 @@ export type Database = {
         Args: { p_client_id: string; p_coach_id: string };
         Returns: undefined;
       };
+      admin_approve_coach: {
+        Args: { p_coach_id: string };
+        Returns: undefined;
+      };
       admin_people: {
         Args: never;
         Returns: {
+          awaiting_approval: boolean;
           coach_id: string;
           created_at: string;
           email: string;
@@ -502,8 +560,13 @@ export type Database = {
           p_source_day_id: string;
           p_target_client_id: string;
           p_target_day_of_week: number;
+          p_target_week_number: number;
         };
         Returns: string;
+      };
+      set_plan_weeks: {
+        Args: { p_client_id: string; p_current_week: number; p_weeks: number };
+        Returns: undefined;
       };
       log_set: {
         Args: {
