@@ -174,6 +174,31 @@ export function heelsUp(angle: number, { x = 0.11, z = -0.03 } = {}): LegTo {
   };
 }
 
+/**
+ * A foot that turns on its toes. `x` and `z` are where the tip of the toes stays,
+ * `turn` is where it points (positive = the person's left) and `heel` how far the heel is up.
+ */
+export function pivot({
+  x,
+  z,
+  turn,
+  heel = 0,
+}: {
+  x: number;
+  z: number;
+  turn: number;
+  heel?: number;
+}): LegTo {
+  const [t, a] = [degToRad(turn), degToRad(heel)];
+  const { ankle, toes } = heelsUp(heel, { x: 0, z: 0 });
+  const ahead = v(Math.sin(t), 0, Math.cos(t));
+  return {
+    ankle: v(x, ankle.y, z).addScaledVector(ahead, ankle.z - BODY.foot + 0.005),
+    knee: ahead.clone(),
+    toes: ahead.multiplyScalar(Math.cos(a)).setY(toes.y),
+  };
+}
+
 /** Sitting with the feet flat on the floor. */
 export const sitting = (z = 0.42, x = 0.2) =>
   bothLegs({ ...stand({ x, z, toesOut: 12 }), knee: v(0.12, 1, 1) });

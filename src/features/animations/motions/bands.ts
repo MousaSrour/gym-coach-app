@@ -46,14 +46,14 @@ const staggered = (front: 1 | -1, lean = 4): Body => {
 };
 
 /** Upright on both knees. */
-const kneeling = (lean = 0): Body => ({
+export const kneeling = (lean = 0): Body => ({
   hips: v(0, 0.48, -0.04),
   lean,
   legs: bothLegs({ ankle: v(0.095, 0.06, -0.47), knee: v(0, -1, 1), toes: v(0, -0.12, -1) }),
 });
 
 /** Posts with a band from each one to a part of the body. */
-const bands = (...parts: [from: Vector3, to: (body: Skeleton) => Vector3][]): Prop[] => [
+export const bands = (...parts: [from: Vector3, to: (body: Skeleton) => Vector3][]): Prop[] => [
   rods('band', 0.009, (body) => parts.map(([from, to]) => [from, to(body)])),
   rods('frame', 0.03, () =>
     parts.flatMap(([{ x, y, z }]): [Vector3, Vector3][] => [
@@ -62,10 +62,10 @@ const bands = (...parts: [from: Vector3, to: (body: Skeleton) => Vector3][]): Pr
     ]),
   ),
 ];
-const leftHand = ({ arms }: Skeleton) => arms[0].grip.clone();
-const rightHand = ({ arms }: Skeleton) => arms[1].grip.clone();
+export const leftHand = ({ arms }: Skeleton) => arms[0].grip.clone();
+export const rightHand = ({ arms }: Skeleton) => arms[1].grip.clone();
 /** One post in front or behind, with a band to each hand. */
-const bandToHands = (y: number, z: number) =>
+export const bandToHands = (y: number, z: number) =>
   bands([v(0, y, z), leftHand], [v(0, y, z), rightHand]);
 const leftAnkle = ({ legs: [{ end }] }: Skeleton) => end.clone();
 /** The loop around the left ankle. */

@@ -6,10 +6,13 @@ import { added2 } from './added2';
 import { agility } from './agility';
 import { arms } from './arms';
 import { back } from './back';
+import { bandCombos } from './bandCombos';
 import { bandExercises } from './bands';
+import { barbellExercises } from './barbell';
 import { cardio } from './cardio';
 import { chest } from './chest';
 import { core } from './core';
+import { dumbbellExercises } from './dumbbell';
 import { fullBody } from './fullBody';
 import { glutes } from './glutes';
 import { legMachines } from './legMachines';
@@ -46,4 +49,7 @@ export const MOTIONS: Record<AnimationName, Motion> = {
   ...planks,
   ...medicineBall,
   ...stabilityBall,
+  ...barbellExercises,
+  ...dumbbellExercises,
+  ...bandCombos,
 };

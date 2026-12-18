@@ -19,8 +19,8 @@ import {
 } from './helpers';
 
 const standing: Body = { hips: v(0, STANDING, -0.03), lean: 0, legs: bothLegs(stand()) };
-const chair: Body = { hips: v(0, 0.555, 0), lean: -6, legs: sitting() };
-const chairProps = () => [...seat(chair.hips), backrest(chair.hips, chair.lean)];
+export const chair: Body = { hips: v(0, 0.555, 0), lean: -6, legs: sitting() };
+export const chairProps = () => [...seat(chair.hips), backrest(chair.hips, chair.lean)];
 
 const overheadPress: Motion = {
   muscles: { main: ['shoulders'], helping: ['triceps', 'upperBack', 'core'] },
