@@ -6,6 +6,7 @@ import { added2 } from './added2';
 import { agility } from './agility';
 import { arms } from './arms';
 import { back } from './back';
+import { bandExercises } from './bands';
 import { cardio } from './cardio';
 import { chest } from './chest';
 import { core } from './core';
@@ -13,6 +14,7 @@ import { fullBody } from './fullBody';
 import { glutes } from './glutes';
 import { legMachines } from './legMachines';
 import { legs } from './legs';
+import { machines } from './machines';
 import { shoulders } from './shoulders';
 import { squats } from './squats';
 import { trx } from './trx';
@@ -36,4 +38,6 @@ export const MOTIONS: Record<AnimationName, Motion> = {
   ...added2,
   ...trx,
   ...agility,
+  ...bandExercises,
+  ...machines,
 };
