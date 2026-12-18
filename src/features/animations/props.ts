@@ -9,9 +9,11 @@ import {
   Vector3,
   type BufferGeometry,
   type Material,
+  type Object3D,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Prop } from './motion';
+import { ramp } from './muscles';
 import { middle, type Skeleton } from './skeleton';
 
 const UP = new Vector3(0, 1, 0);
@@ -21,6 +23,7 @@ const rubber = () => new MeshStandardMaterial({ color: '#33383d', roughness: 0.7
 const padding = () => new MeshStandardMaterial({ color: '#4b5560', roughness: 0.8 });
 const frame = () => new MeshStandardMaterial({ color: '#b9bdc1', roughness: 0.6 });
 const wood = () => new MeshStandardMaterial({ color: '#c9a27a', roughness: 0.75 });
+const marker = () => new MeshStandardMaterial({ color: '#d9a514', roughness: 0.6 });
 const iron = () => new MeshStandardMaterial({ color: '#2c3136', metalness: 0.35, roughness: 0.5 });
 
 function solid(geometry: BufferGeometry, material: Material): Mesh {
@@ -127,6 +130,7 @@ const MATERIALS = {
   frame,
   padding,
   rubber,
+  marker,
   band: () => new MeshStandardMaterial({ color: '#0f766e', roughness: 0.6 }),
 };
 
@@ -419,3 +423,164 @@ export function battleRopes({
   );
 }
 const lerpNumber = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Where the two straps of a suspension trainer come together, below the bar it hangs from. */
+export const strapTop = (z: number) => new Vector3(0, 2.05, z);
+
+/** A suspension trainer (TRX) on a high bar, held by the hands or around the feet. */
+export function suspension({
+  z,
+  holds = 'hands',
+}: {
+  /** Where the bar stands. */
+  z: number;
+  /** `oneHand` is the left hand and `oneFoot` the left foot. `heels` is for lying on the back. */
+  holds?: 'hands' | 'oneHand' | 'feet' | 'oneFoot' | 'heels';
+}): Prop[] {
+  const top = strapTop(z);
+  const bar = top.clone().setY(2.16);
+  const side = (x: number, y: number) => new Vector3(x, y, z);
+
+  /** The two ends of each handle or foot loop, and where the strap splits to hold both. */
+  const ends = ({ arms, legs }: Skeleton) => {
+    if (holds === 'hands' || holds === 'oneHand') {
+      return (holds === 'hands' ? arms : arms.slice(0, 1)).map(({ grip, hand, palm }) => {
+        const axis = hand.clone().cross(palm).normalize().multiplyScalar(0.065);
+        return [grip.clone().add(axis), grip.clone().sub(axis)] as const;
+      });
+    }
+    return (holds === 'oneFoot' ? legs.slice(0, 1) : legs).map(({ end, toes, instep }) => {
+      const axis = toes.clone().cross(instep).normalize().multiplyScalar(0.052);
+      const middleOfLoop = end.clone();
+      // The top of the foot rests in the loop, or the heel when lying on the back.
+      if (holds !== 'heels')
+        middleOfLoop.addScaledVector(toes, 0.07).addScaledVector(instep, -0.04);
+      return [middleOfLoop.clone().add(axis), middleOfLoop.sub(axis)] as const;
+    });
+  };
+  const split = ([a, b]: readonly [Vector3, Vector3]) => {
+    const centre = middle([a, b]);
+    return centre.addScaledVector(top.clone().sub(centre).normalize(), 0.17);
+  };
+
+  const straps = rods('rubber', 0.008, (body) => [
+    [bar, top],
+    ...ends(body).flatMap((pair): [Vector3, Vector3][] => {
+      const fork = split(pair);
+      return [
+        [top, fork],
+        [fork, pair[0]],
+        [fork, pair[1]],
+      ];
+    }),
+  ]);
+  const held = rods('marker', holds === 'hands' || holds === 'oneHand' ? 0.015 : 0.011, (body) =>
+    ends(body).flatMap((pair): [Vector3, Vector3][] => {
+      if (holds === 'hands' || holds === 'oneHand') return [[pair[0], pair[1]]];
+      // Around the side of the foot that faces the floor.
+      const down = middle(pair).sub(top).normalize().multiplyScalar(0.05);
+      const [a, b] = [pair[0].clone().add(down), pair[1].clone().add(down)];
+      return [
+        [pair[0], a],
+        [a, b],
+        [b, pair[1]],
+      ];
+    }),
+  );
+  const stand = rods('frame', 0.024, () => [
+    [side(-0.78, 2.16), side(0.78, 2.16)],
+    [side(-0.78, 0), side(-0.78, 2.16)],
+    [side(0.78, 0), side(0.78, 2.16)],
+  ]);
+  return [stand, straps, held];
+}
+
+/** A small training cone, 0.2 high. */
+export function cone(x = 0, z = 0): Prop {
+  const object = new Group();
+  const body = solid(new CylinderGeometry(0.014, 0.07, CONE_HEIGHT, 32), marker());
+  body.position.y = CONE_HEIGHT / 2;
+  object.add(
+    body,
+    solid(new RoundedBoxGeometry(0.18, 0.014, 0.18, 2, 0.006), marker()).translateY(0.007),
+  );
+  object.position.set(x, 0, z);
+  return { object };
+}
+export const CONE_HEIGHT = 0.2;
+
+/** A low hurdle. Its bar runs along the given axis. */
+export function hurdle(bar: 'x' | 'z'): Prop {
+  const object = new Group();
+  const point = (along: number, y: number, across = 0) =>
+    bar === 'x' ? new Vector3(along, y, across) : new Vector3(across, y, along);
+  object.add(rod(point(-0.32, HURDLE_HEIGHT), point(0.32, HURDLE_HEIGHT), 0.012, marker()));
+  for (const end of [0.32, -0.32]) {
+    object.add(
+      rod(point(end, 0.01), point(end, HURDLE_HEIGHT), 0.012, marker()),
+      rod(point(end, 0.012, -0.09), point(end, 0.012, 0.09), 0.012, marker()),
+    );
+  }
+  return { object };
+}
+export const HURDLE_HEIGHT = 0.18;
+
+interface Passing {
+  axis: 'x' | 'z';
+  spacing: number;
+  count: number;
+  /** How far they have moved, at a moment of the repetition from 0 to 1. */
+  offset: (time: number) => number;
+}
+
+/** A row of things that pass by somebody who moves on the spot. They shrink away at both ends. */
+export function passing(
+  make: (index: number) => Object3D,
+  { axis, spacing, count, offset }: Passing,
+): Prop {
+  const object = new Group();
+  const items = Array.from({ length: count }, (_, i) => {
+    const item = new Group();
+    item.add(make(i));
+    object.add(item);
+    return item;
+  });
+  const length = count * spacing;
+  return {
+    object,
+    follow: (_, time) =>
+      items.forEach((item, i) => {
+        const place = offset(time) + i * spacing + length / 2;
+        item.position[axis] = (((place % length) + length) % length) - length / 2;
+        const toEnd = length / 2 - Math.abs(item.position[axis]);
+        item.scale.setScalar(Math.max(0.001, ramp(toEnd, 0, 0.16)));
+      }),
+  };
+}
+
+/** An agility ladder flat on the floor, 0.5 wide. The floor moves under the person. */
+export function agilityLadder({ axis, spacing, count, offset }: Passing): Prop[] {
+  const strip = (along: number, across: number) =>
+    solid(
+      new RoundedBoxGeometry(
+        axis === 'x' ? along : across,
+        0.012,
+        axis === 'x' ? across : along,
+        2,
+        0.005,
+      ),
+      marker(),
+    );
+  const rails = [0.25, -0.25].map((side): Prop => {
+    const object = strip(count * spacing - 0.1, 0.02);
+    object.position.set(axis === 'x' ? 0 : side, 0.006, axis === 'x' ? side : 0);
+    return { object };
+  });
+  return [...rails, passing(() => strip(0.035, 0.5), { axis, spacing, count, offset })];
+}
+
+/** Tape on the floor between the corners of a closed shape. */
+export const tape = (corners: readonly Vector3[]): Prop =>
+  rods('marker', 0.008, () =>
+    corners.map((corner, i) => [corner, corners[(i + 1) % corners.length]!]),
+  );

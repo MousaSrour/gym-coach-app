@@ -3,6 +3,7 @@ import type { AnimationName } from '../names';
 import { abs } from './abs';
 import { added1 } from './added1';
 import { added2 } from './added2';
+import { agility } from './agility';
 import { arms } from './arms';
 import { back } from './back';
 import { cardio } from './cardio';
@@ -14,6 +15,7 @@ import { legMachines } from './legMachines';
 import { legs } from './legs';
 import { shoulders } from './shoulders';
 import { squats } from './squats';
+import { trx } from './trx';
 import { upper } from './upper';
 
 export const MOTIONS: Record<AnimationName, Motion> = {
@@ -32,4 +34,6 @@ export const MOTIONS: Record<AnimationName, Motion> = {
   ...cardio,
   ...added1,
   ...added2,
+  ...trx,
+  ...agility,
 };

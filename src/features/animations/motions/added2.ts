@@ -173,12 +173,12 @@ const halo: Motion = {
   alternates: true,
   pose: (t) => {
     const a = 2 * Math.PI * t;
-    const middle = v(0.21 * Math.sin(a), 1.42 - 0.12 * Math.cos(a), 0.03 + 0.2 * Math.cos(a));
+    const middle = v(0.21 * Math.sin(a), 1.54 - 0.12 * Math.cos(a), 0.03 + 0.2 * Math.cos(a));
     const up = (1 - Math.cos(a)) / 2;
     return grab(
       standing,
       [middle.clone().add(v(0.055, 0, 0)), middle.clone().add(v(-0.055, 0, 0))],
-      v(1, lerp(-1, 0.4, up), 0.2),
+      v(1, lerp(-1, 0, up), 0.9),
       v(-1, 0, 0),
     );
   },

@@ -5,12 +5,14 @@ import { MOTIONS } from './motions';
 import { ANIMATION_NAMES, type AnimationName } from './names';
 import { BODY, solve } from './skeleton';
 
-const STEPS = 48;
+/** Moments to check in each animation. Long ones get more, so that fast parts are judged alike. */
+const stepsIn = (seconds: number) => Math.max(48, Math.ceil(seconds * 12));
 const bodiesOf = (name: AnimationName) => {
   const motion = MOTIONS[name];
   const seconds = loopSeconds(motion);
-  return Array.from({ length: STEPS + 1 }, (_, i) =>
-    solve(poseAt(motion, Math.min((i / STEPS) * seconds, seconds - 1e-6))),
+  const steps = stepsIn(seconds);
+  return Array.from({ length: steps + 1 }, (_, i) =>
+    solve(poseAt(motion, Math.min((i / steps) * seconds, seconds - 1e-6))),
   );
 };
 
