@@ -2,6 +2,7 @@ import type { Motion } from '../motion';
 import type { AnimationName } from '../names';
 import { abs } from './abs';
 import { added1 } from './added1';
+import { added2 } from './added2';
 import { arms } from './arms';
 import { back } from './back';
 import { cardio } from './cardio';
@@ -30,4 +31,5 @@ export const MOTIONS: Record<AnimationName, Motion> = {
   ...fullBody,
   ...cardio,
   ...added1,
+  ...added2,
 };

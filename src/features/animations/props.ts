@@ -1,9 +1,11 @@
 import {
   CylinderGeometry,
   Group,
+  Matrix4,
   Mesh,
   MeshStandardMaterial,
   SphereGeometry,
+  TorusGeometry,
   Vector3,
   type BufferGeometry,
   type Material,
@@ -18,6 +20,8 @@ const steel = () => new MeshStandardMaterial({ color: '#8d9399', metalness: 0.7,
 const rubber = () => new MeshStandardMaterial({ color: '#33383d', roughness: 0.7 });
 const padding = () => new MeshStandardMaterial({ color: '#4b5560', roughness: 0.8 });
 const frame = () => new MeshStandardMaterial({ color: '#b9bdc1', roughness: 0.6 });
+const wood = () => new MeshStandardMaterial({ color: '#c9a27a', roughness: 0.75 });
+const iron = () => new MeshStandardMaterial({ color: '#2c3136', metalness: 0.35, roughness: 0.5 });
 
 function solid(geometry: BufferGeometry, material: Material): Mesh {
   const mesh = new Mesh(geometry, material);
@@ -87,7 +91,7 @@ interface BoxOptions {
   at: [x: number, y: number, z: number];
   /** Degrees around the x axis; positive tips the top forward. */
   tilt?: number;
-  kind?: 'padding' | 'frame';
+  kind?: 'padding' | 'frame' | 'wood';
 }
 
 /** A cushion or a piece of a machine. */
@@ -95,7 +99,7 @@ export function box({ size, at, tilt = 0, kind = 'padding' }: BoxOptions): Prop 
   const radius = Math.min(0.025, Math.min(...size) / 2.1);
   const object = solid(
     new RoundedBoxGeometry(...size, 4, radius),
-    kind === 'padding' ? padding() : frame(),
+    { padding, frame, wood }[kind](),
   );
   object.position.set(...at);
   object.rotation.x = (tilt * Math.PI) / 180;
@@ -296,3 +300,122 @@ export function ball(radius: number, at: (body: Skeleton, time: number) => Vecto
 /** A thin exercise mat along the z axis. */
 export const mat = ({ from = -0.95, to = 0.95 } = {}) =>
   box({ size: [0.62, 0.012, to - from], at: [0, 0.006, (from + to) / 2] });
+
+/** Where a kettlebell is: its handle, the direction of the handle, and the way to the bell. */
+export interface KettlebellHold {
+  at: Vector3;
+  axis: Vector3;
+  toBell: Vector3;
+}
+
+/** A kettlebell, held by its handle. The bell has a radius of 0.09. */
+export function kettlebell(hold: (body: Skeleton, time: number) => KettlebellHold): Prop {
+  const object = new Group();
+  const handle = solid(new TorusGeometry(0.055, 0.012, 12, 32, Math.PI), iron());
+  handle.position.y = -0.055;
+  object.add(
+    handle,
+    rod(new Vector3(0.055, -0.055, 0), new Vector3(0.05, -0.1, 0), 0.012, iron()),
+    rod(new Vector3(-0.055, -0.055, 0), new Vector3(-0.05, -0.1, 0), 0.012, iron()),
+  );
+  const bell = solid(new SphereGeometry(0.09, 40, 24), iron());
+  bell.position.y = -0.155;
+  bell.scale.y = 0.92;
+  object.add(bell);
+  const basis = new Matrix4();
+  return {
+    object,
+    follow: (body, time) => {
+      const { at, axis, toBell } = hold(body, time);
+      const x = axis.clone().normalize();
+      const y = toBell.clone().projectOnPlane(x).normalize().negate();
+      object.position.copy(at);
+      object.quaternion.setFromRotationMatrix(basis.makeBasis(x, y, x.clone().cross(y)));
+    },
+  };
+}
+
+/** Held in one hand: hanging along the hand, or resting on the back of the forearm. */
+export const inHand =
+  (hand: 0 | 1, place: 'hang' | 'rack' | ((body: Skeleton) => number) = 'hang') =>
+  (body: Skeleton): KettlebellHold => {
+    const arm = body.arms[hand];
+    const rack = arm.palm.clone().negate().addScaledVector(arm.hand, -0.6).normalize();
+    const amount = place === 'hang' ? 0 : place === 'rack' ? 1 : place(body);
+    return {
+      at: arm.grip.clone(),
+      axis: arm.hand.clone().cross(arm.palm),
+      toBell: arm.hand.clone().lerp(rack, amount),
+    };
+  };
+
+/** Held in both hands, by the handle or by its sides. `up` turns it bottom up. */
+export const inBothHands =
+  (place: 'hang' | 'up' = 'hang') =>
+  ({ arms }: Skeleton): KettlebellHold => ({
+    at: middle(arms.map(({ grip }) => grip)),
+    axis: arms[0].grip.clone().sub(arms[1].grip),
+    toBell:
+      place === 'up'
+        ? arms[0].hand.clone().add(arms[1].hand).negate()
+        : arms[0].hand.clone().add(arms[1].hand),
+  });
+
+/** A BOSU: a half ball on a flat base. `at` is the middle of the base on the floor. Upside down, the base is on top. */
+export function bosu({ at, upsideDown = false }: { at: Vector3; upsideDown?: boolean }): Prop {
+  const object = new Group();
+  const dome = solid(new SphereGeometry(0.32, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), padding());
+  dome.scale.y = BOSU_HEIGHT / 0.32;
+  dome.position.y = 0.03;
+  const base = solid(new CylinderGeometry(0.33, 0.33, 0.03, 48), rubber());
+  base.position.y = 0.015;
+  object.add(dome, base);
+  object.position.copy(at);
+  if (upsideDown) {
+    object.rotation.x = Math.PI;
+    object.position.y += BOSU_HEIGHT + 0.03;
+  }
+  return { object };
+}
+/** How high the dome rises above its base. */
+export const BOSU_HEIGHT = 0.2;
+/** The height of the top of a BOSU at some distance from its middle. */
+export const onBosu = (distance: number) =>
+  0.03 + BOSU_HEIGHT * Math.sqrt(Math.max(0, 1 - (distance / 0.32) ** 2));
+
+/** Two heavy ropes from the hands to an anchor far in front. */
+export function battleRopes({
+  wave,
+  anchor = 3.2,
+  waves = 2,
+  together = true,
+}: {
+  /** How each rope moves: up and down, side to side, or in circles. */
+  wave: 'up' | 'side' | 'circle';
+  anchor?: number;
+  /** Waves along the rope during one repetition. */
+  waves?: number;
+  /** Both hands move the same way at the same time, or one after the other. */
+  together?: boolean;
+}): Prop {
+  const POINTS = 28;
+  return rods('rubber', 0.022, ({ arms }, time) =>
+    arms.flatMap(({ grip }, i) => {
+      const end = new Vector3(i === 0 ? 0.2 : -0.2, 0.03, anchor);
+      const points = Array.from({ length: POINTS + 1 }, (_, n) => {
+        const s = n / POINTS;
+        const point = grip.clone().lerp(end, s);
+        point.y = lerpNumber(grip.y, 0.04, 1 - (1 - s) ** 3);
+        const phase = 2 * Math.PI * (waves * time - 5 * s) + (together || i === 0 ? 0 : Math.PI);
+        const size = 0.13 * Math.sin(Math.PI * s) * (1 - 0.5 * s);
+        if (wave !== 'side') point.y += size * Math.sin(phase);
+        if (wave !== 'up')
+          point.x += size * Math.cos(phase) * (wave === 'circle' && i === 1 ? -1 : 1);
+        point.y = Math.max(point.y, 0.025);
+        return point;
+      });
+      return points.slice(1).map((point, n) => [points[n]!, point] as [Vector3, Vector3]);
+    }),
+  );
+}
+const lerpNumber = (a: number, b: number, t: number) => a + (b - a) * t;
