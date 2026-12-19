@@ -6,8 +6,10 @@ import { buttonClass } from '@/components/buttonClass';
 import { Icon } from '@/components/Icon';
 import { Message } from '@/components/Message';
 import { PageHeader } from '@/components/PageHeader';
+import { planNameKey } from '@/features/auth/plans';
 import { InviteDialog } from '@/features/clients/InviteDialog';
 import { OpenInvites } from '@/features/clients/OpenInvites';
+import { useCoachDetails } from './api';
 import { PendingCoaches } from './PendingCoaches';
 import { PeopleData } from './PeopleData';
 import { clientsOf, coachesOf } from './people';
@@ -15,6 +17,8 @@ import { PersonCard } from './PersonCard';
 
 export function AdminCoachesPage() {
   const { t } = useTranslation();
+  // Coaches from before the sign-up form have none; the list works without them.
+  const details = useCoachDetails();
   const [isInviting, setIsInviting] = useState(false);
   return (
     <>
@@ -43,12 +47,14 @@ export function AdminCoachesPage() {
                     const clients = clientsOf(people).filter(
                       ({ coach_id }) => coach_id === coach.id,
                     );
+                    const plan = details.data?.find(({ coach_id }) => coach_id === coach.id)?.plan;
                     const trained = clients.filter(({ workouts_in_week }) => workouts_in_week > 0);
                     return (
                       <PersonCard
                         key={coach.id}
                         person={coach}
                         details={[
+                          ...(plan ? [`${t('admin.plan')}: ${t(planNameKey(plan))}`] : []),
                           t('admin.clientCount', { count: clients.length }),
                           t('admin.trainedCount', { value: trained.length }),
                         ]}

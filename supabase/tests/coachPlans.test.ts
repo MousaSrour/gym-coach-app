@@ -1,0 +1,88 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TestDb } from './harness';
+
+let db: TestDb;
+let admin: string;
+let coach: string;
+
+beforeAll(async () => {
+  db = await TestDb.create();
+  admin = await db.createAdmin('admin@plans.test');
+  coach = await db.createCoach('coach@plans.test');
+}, 60_000);
+afterAll(() => db.close());
+
+const planOf = async (id: string) =>
+  (await db.admin<{ plan: string }>(`select plan from coach_details where coach_id = $1`, [id]))[0]
+    ?.plan;
+
+describe('coaches who sign up alone', () => {
+  it.each(['start', 'pro', 'studio'])('choose the %s plan and wait for approval', async (plan) => {
+    const id = await db.signUp(`${plan}@plans.test`, { plan, full_name: 'Shir', phone: '050' });
+    expect(
+      await db.admin(
+        `select role::text, full_name, coach_id, awaiting_approval from profiles where id = $1`,
+        [id],
+      ),
+    ).toEqual([{ role: 'coach', full_name: 'Shir', coach_id: null, awaiting_approval: true }]);
+    expect(await planOf(id)).toBe(plan);
+    await expect(db.createInvite(id)).rejects.toThrow(/row-level security|permission denied/);
+    expect(await db.as(id, `select id from exercises`)).toEqual([]);
+  });
+
+  it('can work once an admin approves them', async () => {
+    const id = await db.signUp('approved@plans.test', { plan: 'pro' });
+    await db.as(admin, `select admin_approve_coach($1)`, [id]);
+    expect(await db.createInvite(id)).toBeTruthy();
+    expect((await db.as(id, `select id from exercises limit 1`)).length).toBe(1);
+  });
+
+  it.each<Record<string, string>>([
+    { plan: 'pilot' },
+    { plan: 'gold' },
+    { plan: '' },
+    { role: 'admin' },
+  ])('are refused with %j', async (metadata) => {
+    await expect(db.signUp('no@plans.test', metadata)).rejects.toThrow('invalid_invite');
+  });
+
+  it("can't choose a role or skip approval", async () => {
+    const id = await db.signUp('sneaky@plans.test', {
+      plan: 'start',
+      role: 'admin',
+      awaiting_approval: 'false',
+    });
+    expect(
+      await db.admin(`select role::text, awaiting_approval from profiles where id = $1`, [id]),
+    ).toEqual([{ role: 'coach', awaiting_approval: true }]);
+  });
+
+  it("can't change their plan later", async () => {
+    const id = await db.signUp('change@plans.test', { plan: 'start' });
+    await expect(db.as(id, `update coach_details set plan = 'studio'`)).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+});
+
+describe('invites', () => {
+  it('from an admin make a free pilot coach, whatever the form sends', async () => {
+    const code = await db.createInvite(admin, 'Pilot');
+    const id = await db.signUp('pilot@plans.test', { invite_code: code, plan: 'studio' });
+    expect(await planOf(id)).toBe('pilot');
+  });
+
+  it('that are invalid do not turn into an open sign-up', async () => {
+    await expect(
+      db.signUp('bad@plans.test', { invite_code: 'guess', plan: 'pro' }),
+    ).rejects.toThrow('invalid_invite');
+  });
+
+  it('from a coach still make a client', async () => {
+    const id = await db.createClient(coach, 'client@plans.test');
+    expect(await db.admin(`select role::text, coach_id from profiles where id = $1`, [id])).toEqual(
+      [{ role: 'client', coach_id: coach }],
+    );
+    expect(await planOf(id)).toBeUndefined();
+  });
+});

@@ -23,7 +23,8 @@
     "next": "Continue",
     "back": "Back",
     "edit": "Edit",
-    "contact": "Questions? Write to us:"
+    "contact": "Questions? Write to us:",
+    "step": "Step {{step}} of {{total}}"
   },
   "setup": {
     "title": "The app isn't connected yet",
@@ -74,7 +75,49 @@
     "bioHint": "Experience, specialties, training style.",
     "awaitingTitle": "Your account is waiting for approval",
     "awaitingBody": "We have your details. Once the admin approves the account, you can log in and invite clients.",
-    "optionalLabel": "{{label}} (optional)"
+    "optionalLabel": "{{label}} (optional)",
+    "joinPilot": "This invite is free. You don't need to choose a plan or pay."
+  },
+  "signup": {
+    "loginLink": "Are you a coach? See the plans and sign up",
+    "title": "Fitnamo for coaches",
+    "intro": "Build training plans for your clients and follow what they do.",
+    "planStep": "Choose your plan",
+    "detailsStep": "Your details",
+    "paymentStep": "Payment",
+    "planNames": {
+      "pilot": "Free pilot",
+      "start": "Start",
+      "pro": "Pro",
+      "studio": "Studio"
+    },
+    "upTo": "Up to {{max}} clients",
+    "unlimited": "Unlimited clients",
+    "price": "₪{{price}}",
+    "perMonth": "a month",
+    "includes": "Every plan includes",
+    "features": {
+      "plans": "Training plans of 1 to 4 weeks for each client",
+      "library": "Hundreds of ready exercises with animations",
+      "history": "Each client's completed sets, reps and weights",
+      "invite": "Clients join by link, at no cost to them"
+    },
+    "change": "Change plan",
+    "summary": "Your plan",
+    "methodLabel": "How would you like to pay?",
+    "methods": {
+      "card": "Credit card",
+      "bit": "Bit",
+      "wallet": "Apple Pay or Google Pay",
+      "transfer": "Bank transfer"
+    },
+    "cardNumber": "Card number",
+    "expiry": "Expiry date",
+    "cvv": "Security code",
+    "previewTitle": "Online payment isn't open yet",
+    "previewBody": "This is only a preview. There's nothing to fill in here and you won't be charged. After you sign up, we'll contact you about payment.",
+    "finish": "Finish sign-up",
+    "pilotInvite": "Got an invite link? Open it instead of this page. Invited coaches join for free."
   },
   "errors": {
     "required": "This field is required",
@@ -248,7 +291,8 @@
     "share": "Share",
     "removeNamed": "Delete the invite for {{name}}",
     "removeTitle": "Delete this invite?",
-    "removeBody": "The link for {{name}} will stop working."
+    "removeBody": "The link for {{name}} will stop working.",
+    "pilotNote": "This invite is free: the coach joins as a pilot, without choosing a plan or paying."
   },
   "plan": {
     "week": "Days of the week",
@@ -367,12 +411,13 @@
     "hasDetails": "Answered the sign-in questions",
     "noDetails": "Hasn't answered the sign-in questions yet",
     "pendingTitle": "Waiting for approval",
-    "pendingBody": "These coaches joined through an invite link. They can only start once approved.",
+    "pendingBody": "These coaches signed up and can only start working after you approve them.",
     "joinedOn": "Joined on {{date}}",
     "notGiven": "Not given",
     "approve": "Approve coach",
     "approveTitle": "Approve {{name}}?",
-    "approveBody": "Once approved, {{name}} can log in, invite clients and build their plans."
+    "approveBody": "Once approved, {{name}} can log in, invite clients and build their plans.",
+    "plan": "Plan"
   },
   "animation": {
     "label": "3D animation of the exercise",
@@ -420,7 +465,6 @@
     "welcome": "Welcome, {{name}}!",
     "intro": "A few short questions, so your coach can build a plan that fits you.",
     "editTitle": "Update my details",
-    "step": "Step {{step}} of {{total}}",
     "steps": {
       "about": "About you",
       "training": "Your training",

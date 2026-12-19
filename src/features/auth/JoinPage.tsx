@@ -7,10 +7,12 @@ import { Button } from '@/components/Button';
 import { buttonClass } from '@/components/buttonClass';
 import { Message } from '@/components/Message';
 import { Spinner, StartupSpinner } from '@/components/Spinner';
-import { TextAreaField, TextField } from '@/components/TextField';
+import { TextField } from '@/components/TextField';
 import { checkInvite, joinWithInvite, logOut, type InviteInfo } from './api';
 import { useAuth } from './authContext';
 import { authErrorKey } from './authErrors';
+import { CoachFields } from './CoachFields';
+import { coachFields } from './coachRules';
 import { EmailField } from './EmailField';
 import { TextLink } from './TextLink';
 import { useForm } from '@/lib/useForm';
@@ -81,28 +83,18 @@ interface JoinFormProps {
   onSubmitted: () => void;
 }
 
-/** A coach also tells the admin who they are; empty for a client. */
-const COACH_FIELDS = {
-  phone: validators.required,
-  certification: validators.required,
-  certification_number: validators.none,
-  gym: validators.none,
-  city: validators.none,
-  bio: validators.none,
-};
-
 function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
   const { t, i18n } = useTranslation();
   const isCoach = invite.role === 'coach';
-  const optional = (label: string) => t('auth.optionalLabel', { label });
-  // A client's form has none of these fields, so nothing checks or sends them.
-  const coachFields = (isCoach ? COACH_FIELDS : {}) as typeof COACH_FIELDS;
+  // A coach also tells the admin who they are. A client's form has none of these
+  // fields, so nothing checks or sends them.
+  const extraFields = (isCoach ? coachFields : {}) as typeof coachFields;
   const form = useForm({
     fields: {
       fullName: validators.required,
       email: validators.email,
       password: validators.newPassword,
-      ...coachFields,
+      ...extraFields,
     },
     submit: ({ email, password, fullName, ...details }) => {
       onSubmitted();
@@ -132,6 +124,11 @@ function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
           coach: invite.coach_name,
         })}
       </p>
+      {isCoach && (
+        <p className="mb-6 rounded-xl bg-brand-50 px-4 py-3 text-brand-800">
+          {t('auth.joinPilot')}
+        </p>
+      )}
       <form onSubmit={form.onSubmit} noValidate className="space-y-5">
         {form.errorMessage && <Alert>{form.errorMessage}</Alert>}
         <TextField
@@ -150,52 +147,7 @@ function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
           autoComplete="new-password"
           {...form.fieldProps('password')}
         />
-        {isCoach && (
-          <fieldset className="space-y-5 border-t border-stone-200 pt-5">
-            <legend className="float-start mb-1 w-full font-bold">
-              {t('auth.coachDetailsTitle')}
-            </legend>
-            <p className="clear-both text-sm text-stone-600">{t('auth.coachDetailsBody')}</p>
-            <TextField
-              label={t('auth.phone')}
-              type="tel"
-              dir="ltr"
-              autoComplete="tel"
-              maxLength={30}
-              {...form.fieldProps('phone')}
-            />
-            <TextField
-              label={t('auth.certification')}
-              hint={t('auth.certificationHint')}
-              maxLength={120}
-              {...form.fieldProps('certification')}
-            />
-            <TextField
-              label={optional(t('auth.certificationNumber'))}
-              dir="auto"
-              maxLength={60}
-              {...form.fieldProps('certification_number')}
-            />
-            <TextField
-              label={optional(t('auth.gym'))}
-              maxLength={120}
-              {...form.fieldProps('gym')}
-            />
-            <TextField
-              label={optional(t('auth.city'))}
-              autoComplete="address-level2"
-              maxLength={80}
-              {...form.fieldProps('city')}
-            />
-            <TextAreaField
-              label={optional(t('auth.bio'))}
-              hint={t('auth.bioHint')}
-              dir="auto"
-              maxLength={1000}
-              {...form.fieldProps('bio')}
-            />
-          </fieldset>
-        )}
+        {isCoach && <CoachFields fieldProps={form.fieldProps} />}
         <Button type="submit" className="w-full" isLoading={form.isPending}>
           {t('auth.joinAction')}
         </Button>

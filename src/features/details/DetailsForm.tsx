@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
+import { StepHeading } from '@/components/StepHeading';
 import { useForm } from '@/lib/useForm';
 import { useSaveMyAnswers } from './api';
 import type { Draft } from './draft';
@@ -74,17 +75,9 @@ interface StepFormProps {
 
 function StepForm({ index, draft, hasConsent, onChange, onBack, onSubmit }: StepFormProps) {
   const { t } = useTranslation();
-  const heading = useRef<HTMLHeadingElement>(null);
   const { name, fields, validate, Questions } = STEPS[index]!;
   const form = useForm({ fields, validate, submit: onSubmit });
   const isLast = index === STEPS.length - 1;
-
-  // Every next step starts at the top, also for screen readers.
-  useEffect(() => {
-    if (index === 0) return;
-    heading.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-  }, [index]);
 
   return (
     <form
@@ -99,22 +92,7 @@ function StepForm({ index, draft, hasConsent, onChange, onBack, onSubmit }: Step
       }}
       className="space-y-6"
     >
-      <div>
-        <p className="text-sm text-stone-600">
-          {t('details.step', { step: index + 1, total: STEPS.length })}
-        </p>
-        <div aria-hidden className="my-2 flex gap-1.5">
-          {STEPS.map((step, position) => (
-            <span
-              key={step.name}
-              className={`h-1.5 flex-1 rounded-full ${position <= index ? 'bg-brand-700' : 'bg-stone-200'}`}
-            />
-          ))}
-        </div>
-        <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">
-          {t(`details.steps.${name}`)}
-        </h2>
-      </div>
+      <StepHeading index={index} total={STEPS.length} title={t(`details.steps.${name}`)} />
       <Questions draft={draft} fieldProps={form.fieldProps} hasConsent={hasConsent} />
       {form.errorMessage && <Alert>{form.errorMessage}</Alert>}
       <div className="flex gap-3">

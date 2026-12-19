@@ -36,6 +36,7 @@ export function LoginPage() {
       </form>
       <TextLink to="/forgot-password">{t('auth.forgotLink')}</TextLink>
       <p className="mt-4 text-center text-stone-600">{t('auth.haveInvite')}</p>
+      <TextLink to="/coach-signup">{t('signup.loginLink')}</TextLink>
     </>
   );
 }

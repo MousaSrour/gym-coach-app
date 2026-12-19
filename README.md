@@ -32,10 +32,13 @@ The interface is in Hebrew (right to left) and English. Everything runs on free 
 **Admin**
 
 - Overview of the gym: who trained in the last 7 days, who didn't and who is waiting for a plan
-- Invite coaches, pause anyone's access, and move a client with plan and history to another coach
+- Invite pilot coaches for free, approve coaches who signed up by themselves, and see each coach's plan
+- Pause anyone's access, and move a client with plan and history to another coach
 
 **Coach**
 
+- Sign up alone: choose a monthly plan, fill in the details and see how paying will look. No payment
+  company is connected yet, so nothing is charged and an admin approves the account
 - Exercise library with YouTube videos, invites by link or WhatsApp
 - A weekly plan per client: sets, reps or time, weight, rest and notes; days can be copied
 - See what each client completed, week by week
@@ -157,8 +160,9 @@ All rules are enforced by the database, not only by the screens:
 - An admin gets names, emails and an activity summary, but not plans, logged numbers or health
   answers, only whether the questions were answered. Every admin
   action is a database function that checks the role itself.
-- Accounts are created by a database trigger that needs a valid, unused invite. Without one, the
-  signup is cancelled. The new role follows from who sent the invite: admins invite coaches and
+- Accounts are created by a database trigger. Clients and pilot coaches need a valid, unused invite.
+  Without one, only a coach who chose a plan can sign up, and has no rights until an admin approves.
+  Anything else cancels the signup. With an invite, the new role follows from who sent the invite: admins invite coaches and
   coaches invite clients.
 - `supabase/tests` runs the real migrations and checks these rules as each kind of user.
 

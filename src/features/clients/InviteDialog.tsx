@@ -40,6 +40,11 @@ export function InviteDialog({ invite: existing, onClose }: InviteDialogProps) {
             autoComplete="off"
             {...form.fieldProps('client_name')}
           />
+          {invitee === 'coach' && (
+            <p className="rounded-xl bg-brand-50 px-4 py-3 text-brand-800">
+              {t('invites.pilotNote')}
+            </p>
+          )}
           {form.errorMessage && <Alert>{form.errorMessage}</Alert>}
           <Button type="submit" className="w-full" isLoading={form.isPending}>
             {t('invites.create')}

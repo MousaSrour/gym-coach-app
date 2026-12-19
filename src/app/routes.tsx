@@ -3,6 +3,7 @@ import { AdminClientsPage } from '@/features/admin/AdminClientsPage';
 import { AdminCoachesPage } from '@/features/admin/AdminCoachesPage';
 import { OverviewPage } from '@/features/admin/OverviewPage';
 import { AuthLayout } from '@/features/auth/AuthLayout';
+import { CoachSignUpPage } from '@/features/auth/CoachSignUpPage';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { RequireRole, SignedOutOnly } from '@/features/auth/guards';
 import { JoinPage } from '@/features/auth/JoinPage';
@@ -54,6 +55,7 @@ export const routes: RouteObject[] = [
             children: [
               { path: 'login', element: <LoginPage /> },
               { path: 'forgot-password', element: <ForgotPasswordPage /> },
+              { path: 'coach-signup', element: <CoachSignUpPage /> },
             ],
           },
           { path: 'join/:code', element: <JoinPage /> },

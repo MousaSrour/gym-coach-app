@@ -32,7 +32,7 @@ export function Field({ label, hint, error, children }: Props) {
         'aria-invalid': !!error,
         'aria-describedby': message ? `${id}-message` : undefined,
         className:
-          'min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base outline-brand-700 focus-visible:outline-2 aria-invalid:border-red-600',
+          'min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base outline-brand-700 focus-visible:outline-2 disabled:bg-stone-100 aria-invalid:border-red-600',
       })}
       {message && (
         <p id={`${id}-message`} className={`text-sm ${error ? 'text-red-700' : 'text-stone-600'}`}>

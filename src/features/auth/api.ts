@@ -1,6 +1,7 @@
 import type { Language } from '@/i18n/languages';
 import { supabase } from '@/lib/supabase';
 import type { Profile, UserRole } from '@/types/models';
+import type { PlanId } from './plans';
 
 export async function fetchProfile(userId: string): Promise<Profile> {
   const { data } = await supabase
@@ -49,28 +50,39 @@ export interface CoachJoinDetails {
   bio: string;
 }
 
-interface JoinInput {
+interface AccountInput {
   email: string;
   password: string;
   fullName: string;
-  inviteCode: string;
   locale: string;
+}
+
+interface JoinInput extends AccountInput {
+  inviteCode: string;
   coach?: CoachJoinDetails;
 }
 
+interface CoachSignUpInput extends AccountInput {
+  plan: PlanId;
+  coach: CoachJoinDetails;
+}
+
 /** The database trigger `handle_new_user` validates the invite and creates the profile. */
-export async function joinWithInvite(input: JoinInput): Promise<{ needsConfirmation: boolean }> {
+export const joinWithInvite = ({ inviteCode, coach, ...account }: JoinInput) =>
+  createAccount(account, { ...coach, invite_code: inviteCode });
+
+/** Without an invite. The coach waits for an admin, because nothing is paid online yet. */
+export const signUpAsCoach = ({ plan, coach, ...account }: CoachSignUpInput) =>
+  createAccount(account, { ...coach, plan });
+
+async function createAccount(
+  { email, password, fullName, locale }: AccountInput,
+  details: object,
+): Promise<{ needsConfirmation: boolean }> {
   const { data, error } = await supabase.auth.signUp({
-    email: input.email,
-    password: input.password,
-    options: {
-      data: {
-        ...input.coach,
-        full_name: input.fullName,
-        invite_code: input.inviteCode,
-        locale: input.locale,
-      },
-    },
+    email,
+    password,
+    options: { data: { ...details, full_name: fullName, locale } },
   });
   if (error) throw error;
   return { needsConfirmation: !data.session };

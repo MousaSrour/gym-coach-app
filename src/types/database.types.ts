@@ -114,6 +114,7 @@ export type Database = {
           created_at: string;
           gym: string;
           phone: string;
+          plan: string;
         };
         Insert: {
           bio?: string;
@@ -124,6 +125,7 @@ export type Database = {
           created_at?: string;
           gym?: string;
           phone?: string;
+          plan?: string;
         };
         Update: {
           bio?: string;
@@ -134,6 +136,7 @@ export type Database = {
           created_at?: string;
           gym?: string;
           phone?: string;
+          plan?: string;
         };
         Relationships: [
           {

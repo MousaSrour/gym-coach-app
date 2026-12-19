@@ -4,6 +4,7 @@ import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { LoadError } from '@/components/LoadError';
 import { Spinner } from '@/components/Spinner';
+import { planNameKey } from '@/features/auth/plans';
 import { formatDate } from '@/lib/dates';
 import type { CoachDetails } from '@/types/models';
 import { useApproveCoach, useCoachDetails, type Person } from './api';
@@ -68,6 +69,12 @@ function PendingCoach({ coach, details }: { coach: Person; details: CoachDetails
         {t('admin.joinedOn', { date: formatDate(coach.created_at.slice(0, 10), i18n.language) })}
       </p>
       <dl className="my-3 flex-1 space-y-1">
+        {details && (
+          <div>
+            <dt className="inline font-medium">{t('admin.plan')}: </dt>
+            <dd className="inline font-semibold">{t(planNameKey(details.plan))}</dd>
+          </div>
+        )}
         {FIELDS.map(([field, label]) => (
           <div key={field}>
             <dt className="inline font-medium">{t(label)}: </dt>
