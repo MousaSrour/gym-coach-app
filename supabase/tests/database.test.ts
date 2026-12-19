@@ -394,8 +394,9 @@ describe('constraints', () => {
 });
 
 describe('exercise library', () => {
-  // 120 from the first library, 246 added later with the ACE list as a guide.
-  const LIBRARY_SIZE = 366;
+  // 120 from the first library, and 229 of the 246 that were added later. The
+  // other 17 were taken out until they have an animation.
+  const LIBRARY_SIZE = 349;
   const library = (coachId: string) =>
     db.as<{ id: string; name_en: string; difficulty: number }>(
       coachId,
@@ -420,11 +421,11 @@ describe('exercise library', () => {
     expect(await library(coachA)).toHaveLength(LIBRARY_SIZE);
   });
 
-  it('contains every animation', async () => {
+  it('contains every animation, and nothing without one', async () => {
     const names = (await db.admin(`select animation from private.exercise_library`)).map(
       ({ animation }) => animation,
     );
-    expect(names).toEqual(expect.arrayContaining([...ANIMATION_NAMES]));
+    expect(names.sort()).toEqual([...ANIMATION_NAMES].sort());
   });
 
   it('includes the newer kinds of equipment and stretching', async () => {

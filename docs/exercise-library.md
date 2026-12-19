@@ -1,6 +1,7 @@
 # The exercise library
 
-New coaches get 366 exercises: the first 120 below, and 246 added later.
+New coaches get 349 exercises: the first 120 below, and 229 added later. Another 17 are taken out
+until they have an animation (see `supabase/migrations/20261221000001_library_without_animation.sql`).
 
 # The first 120 (every coach)
 
@@ -176,7 +177,7 @@ Difficulty goes from 1 (very easy) to 5 (very hard). Every coach can change it i
 | Machine   | Treadmill Run  | ריצה על הליכון  | 3          | Ready     |
 | Machine   | Rowing Machine | מכשיר חתירה     | 3          | Ready     |
 
-# Added later for new coaches (246)
+# Added later for new coaches (229)
 
 Chosen with the ACE exercise list as a guide; names, descriptions and difficulty are our own. Only coaches who join after this was added get them: the coaches who were already here keep their library as it was. None has an animation yet. "No" in the description column means it is left for the coach to write.
 
@@ -202,7 +203,7 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | TRX straps      | TRX Single-arm Chest Press       | לחיצת חזה ביד אחת ב-TRX            | 4          | Yes         |
 | TRX straps      | TRX Suspended Push-up            | שכיבות סמיכה עם רגליים ב-TRX       | 5          | Yes         |
 
-## Back (11)
+## Back (9)
 
 | Equipment       | Exercise                         | Hebrew                      | Difficulty | Description |
 | --------------- | -------------------------------- | --------------------------- | ---------- | ----------- |
@@ -212,13 +213,11 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Resistance band | Kneeling Band Lat Pulldown       | פולי עליון עם גומייה בכריעה | 2          | Yes         |
 | Resistance band | Single-arm Band Row              | חתירה ביד אחת עם גומייה     | 2          | Yes         |
 | Resistance band | Band Straight-arm Pulldown       | משיכת גומייה בידיים ישרות   | 2          | Yes         |
-| Resistance band | Partner Band Row                 | חתירה עם גומייה בזוגות      | 3          | Yes         |
-| Resistance band | Partner High-low Row             | חתירה גבוה-נמוך בזוגות      | 3          | Yes         |
 | TRX straps      | TRX Row                          | חתירה ב-TRX                 | 3          | Yes         |
 | Dumbbells       | Renegade Row                     | חתירה בפלאנק עם משקולות     | 4          | Yes         |
 | TRX straps      | TRX Single-arm Row               | חתירה ביד אחת ב-TRX         | 4          | Yes         |
 
-## Shoulders (23)
+## Shoulders (22)
 
 | Equipment       | Exercise                              | Hebrew                          | Difficulty | Description |
 | --------------- | ------------------------------------- | ------------------------------- | ---------- | ----------- |
@@ -238,7 +237,6 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Dumbbells       | Dumbbell Uppercut                     | אפרקאט עם משקולת                | 3          | Yes         |
 | Barbell         | Seated Barbell Shoulder Press         | לחיצת כתפיים במוט בישיבה        | 3          | Yes         |
 | Stability ball  | Stability Ball Shoulder Stabilization | ייצוב כתפיים על כדור פיזיו      | 3          | Yes         |
-| Stability ball  | Supine Shoulder Roll on Ball          | גלגול כתפיים על כדור פיזיו      | 3          | No          |
 | Kettlebell      | Single-arm Kettlebell Press           | לחיצת כתף ביד אחת עם קטלבל      | 3          | Yes         |
 | Kettlebell      | Kettlebell Bottom-up Press            | לחיצת כתף עם קטלבל הפוך         | 4          | Yes         |
 | Kettlebell      | Double Kettlebell Push Press          | פוש פרס עם שני קטלבלים          | 4          | Yes         |
@@ -254,22 +252,20 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Barbell    | Reverse Barbell Curl | כפיפת מרפקים במוט באחיזה עליונה | 3          | Yes         |
 | TRX straps | TRX Biceps Curl      | כפיפת מרפקים ב-TRX              | 3          | Yes         |
 
-## Triceps (4)
+## Triceps (3)
 
-| Equipment       | Exercise                       | Hebrew                        | Difficulty | Description |
-| --------------- | ------------------------------ | ----------------------------- | ---------- | ----------- |
-| Resistance band | Band Triceps Pressdown         | פשיטת מרפקים עם גומייה        | 1          | Yes         |
-| Machine         | Triceps Extension Machine      | פשיטת מרפקים במכונה           | 1          | Yes         |
-| Resistance band | Partner Band Triceps Extension | פשיטת מרפקים עם גומייה בזוגות | 2          | Yes         |
-| TRX straps      | TRX Overhead Triceps Extension | פשיטת מרפקים ב-TRX            | 3          | Yes         |
+| Equipment       | Exercise                       | Hebrew                 | Difficulty | Description |
+| --------------- | ------------------------------ | ---------------------- | ---------- | ----------- |
+| Resistance band | Band Triceps Pressdown         | פשיטת מרפקים עם גומייה | 1          | Yes         |
+| Machine         | Triceps Extension Machine      | פשיטת מרפקים במכונה    | 1          | Yes         |
+| TRX straps      | TRX Overhead Triceps Extension | פשיטת מרפקים ב-TRX     | 3          | Yes         |
 
-## Legs (38)
+## Legs (36)
 
 | Equipment       | Exercise                           | Hebrew                           | Difficulty | Description |
 | --------------- | ---------------------------------- | -------------------------------- | ---------- | ----------- |
 | Resistance band | Band Ankle Flexion                 | כפיפת קרסול עם גומייה            | 1          | Yes         |
 | Machine         | Standing Calf Raise Machine        | הרמת עקבים במכונה בעמידה         | 1          | Yes         |
-| Bodyweight      | Partner-assisted Squat             | סקוואט בעזרת בן זוג              | 1          | Yes         |
 | Resistance band | Band Lying Leg Curl                | כפיפת ברכיים בשכיבה עם גומייה    | 1          | Yes         |
 | Bodyweight      | Side-lying Hip Adduction           | קירוב ירך בשכיבה על הצד          | 1          | Yes         |
 | Bodyweight      | Single-leg Balance                 | עמידה על רגל אחת                 | 1          | Yes         |
@@ -288,7 +284,6 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Bodyweight      | Split Squat Jump                   | מכרע בקפיצה                      | 3          | Yes         |
 | Dumbbells       | Dumbbell Forward Lunge             | מכרע קדימה עם משקולות            | 3          | Yes         |
 | Dumbbells       | Dumbbell Front Squat               | סקוואט קדמי עם משקולות           | 3          | Yes         |
-| Bodyweight      | Lateral Over-unders                | מעל ומתחת לצד                    | 3          | No          |
 | Bodyweight      | Single-leg Squat                   | סקוואט על רגל אחת                | 3          | Yes         |
 | Bodyweight      | Sumo Rotational Squat              | סקוואט סומו עם סיבוב             | 3          | Yes         |
 | Medicine ball   | Walking Lunge with Twist           | מכרעים בהליכה עם סיבוב           | 3          | Yes         |
@@ -306,7 +301,7 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Bodyweight      | Tuck Jump                          | קפיצה עם ברכיים לחזה             | 4          | Yes         |
 | Bodyweight      | Pistol Squat                       | סקוואט על רגל אחת (פיסטול)       | 5          | Yes         |
 
-## Glutes (13)
+## Glutes (12)
 
 | Equipment      | Exercise                              | Hebrew                        | Difficulty | Description |
 | -------------- | ------------------------------------- | ----------------------------- | ---------- | ----------- |
@@ -319,12 +314,11 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Dumbbells      | Elevated Glute Bridge                 | גשר ישבן עם רגליים על ספסל    | 3          | Yes         |
 | Stability ball | Stability Ball Glute Bridge           | גשר ישבן על כדור פיזיו        | 3          | Yes         |
 | Barbell        | Barbell Glute Bridge                  | גשר ישבן עם מוט               | 3          | Yes         |
-| Bodyweight     | Glute Activation Lunge                | מכרע להפעלת הישבן             | 3          | No          |
 | TRX straps     | TRX Hip Press                         | גשר ישבן ב-TRX                | 3          | Yes         |
 | Stability ball | Stability Ball Reverse Hyperextension | פשיטת ירך הפוכה על כדור פיזיו | 4          | Yes         |
 | Bodyweight     | Single-leg Airplane                   | מטוס על רגל אחת               | 4          | Yes         |
 
-## Core (45)
+## Core (42)
 
 | Equipment       | Exercise                            | Hebrew                             | Difficulty | Description |
 | --------------- | ----------------------------------- | ---------------------------------- | ---------- | ----------- |
@@ -337,7 +331,6 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | BOSU            | BOSU Decline Plank                  | פלאנק עם רגליים על בוסו            | 2          | Yes         |
 | Medicine ball   | Half-kneeling Hay Baler             | הנפת כדור באלכסון בחצי כריעה       | 2          | Yes         |
 | Stability ball  | Kneeling Stability Ball ABCs        | כתיבת אותיות על כדור פיזיו בכריעה  | 2          | Yes         |
-| Medicine ball   | Partner V-sit Rotation              | העברת כדור בסיבוב בזוגות           | 2          | Yes         |
 | Resistance band | Band Trunk Rotation                 | סיבובי גו עם גומייה                | 2          | Yes         |
 | Kettlebell      | Kettlebell Figure Eight             | שמיניות עם קטלבל                   | 3          | Yes         |
 | Kettlebell      | Half Turkish Get-up                 | חצי קימה טורקית                    | 3          | Yes         |
@@ -345,9 +338,7 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Bodyweight      | Plank Hip Rotation                  | סיבובי אגן בפלאנק                  | 3          | Yes         |
 | Stability ball  | Stability Ball Prone Walkout        | הליכה בידיים מעל כדור פיזיו        | 3          | Yes         |
 | Kettlebell      | Kettlebell Pullover Crunch          | פולאובר עם כפיפות בטן              | 3          | Yes         |
-| Medicine ball   | Medicine Ball Reverse Slam          | הטחת כדור כוח לאחור                | 3          | No          |
 | Bodyweight      | Single-arm Plank                    | פלאנק על יד אחת                    | 3          | Yes         |
-| Bodyweight      | Plank with Knee Drag                | פלאנק עם גרירת ברך                 | 3          | No          |
 | Bodyweight      | Plank-up                            | פלאנק עולה ויורד                   | 3          | Yes         |
 | Medicine ball   | Standing Medicine Ball Rotation     | סיבובי גו בעמידה עם כדור כוח       | 3          | Yes         |
 | Dumbbells       | Suitcase Carry                      | הליכה עם משקולת ביד אחת            | 3          | Yes         |
@@ -374,20 +365,17 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Bodyweight      | Single-arm Single-leg Plank         | פלאנק על יד ורגל נגדיות            | 5          | Yes         |
 | TRX straps      | TRX Pike                            | פייק ב-TRX                         | 5          | Yes         |
 
-## Full body (28)
+## Full body (23)
 
 | Equipment       | Exercise                             | Hebrew                     | Difficulty | Description |
 | --------------- | ------------------------------------ | -------------------------- | ---------- | ----------- |
 | Bodyweight      | Bear Crawl                           | זחילת דוב                  | 3          | Yes         |
 | Bodyweight      | Lateral Crawl                        | זחילה לצד                  | 3          | Yes         |
-| Bodyweight      | Spider Walk                          | הליכת עכביש                | 3          | No          |
-| Bodyweight      | Inchworm                             | תולעת                      | 3          | Yes         |
 | Resistance band | Band Squat to Row                    | סקוואט עם חתירה בגומייה    | 3          | Yes         |
 | Dumbbells       | Squat to Overhead Raise              | סקוואט עם הרמת ידיים       | 3          | Yes         |
 | Medicine ball   | Overhead Medicine Ball Throw         | זריקת כדור כוח מעל הראש    | 3          | Yes         |
 | Kettlebell      | Kettlebell Swing                     | סווינג עם קטלבל            | 3          | Yes         |
 | Barbell         | Barbell Jammer                       | ג׳אמר עם מוט               | 4          | Yes         |
-| BOSU            | BOSU Burpee                          | בורפי עם בוסו              | 4          | Yes         |
 | Kettlebell      | Kettlebell Clean and Press           | הנפה ולחיצה עם קטלבל       | 4          | Yes         |
 | Kettlebell      | Kettlebell Push Jerk                 | פוש ג׳רק עם קטלבל          | 4          | Yes         |
 | Resistance band | Lateral Lunge Woodchop               | מכרע לצד עם חטיבת עצים     | 4          | Yes         |
@@ -396,18 +384,16 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Resistance band | Band Pull to Press                   | משיכה ולחיצה עם גומייה     | 4          | Yes         |
 | Medicine ball   | Lunge with Overhead Press            | מכרע עם הרמת כדור מעל הראש | 4          | Yes         |
 | Medicine ball   | Medicine Ball Lunge to Chest Pass    | מכרע עם מסירת חזה          | 4          | Yes         |
-| Medicine ball   | Medicine Ball Power Push-down        | דחיפת כוח עם כדור כוח      | 4          | No          |
 | Kettlebell      | Single-arm Kettlebell Swing          | סווינג ביד אחת עם קטלבל    | 4          | Yes         |
 | Barbell         | Barbell Thruster                     | סקוואט ולחיצה עם מוט       | 5          | Yes         |
 | Barbell         | Hang Clean                           | הנפת מוט מהירכיים          | 5          | Yes         |
 | Barbell         | Push Jerk                            | פוש ג׳רק במוט              | 5          | Yes         |
 | Barbell         | Barbell Snatch                       | סנאץ׳ במוט                 | 5          | Yes         |
 | Kettlebell      | Single-arm Kettlebell Overhead Squat | סקוואט עם קטלבל מעל הראש   | 5          | Yes         |
-| Kettlebell      | Turkish Get-up                       | קימה טורקית                | 5          | Yes         |
 | TRX straps      | TRX Atomic Push-up                   | שכיבת סמיכה אטומית ב-TRX   | 5          | Yes         |
 | Battle ropes    | Rope Waves with Reverse Lunge        | גלים בחבלים עם מכרע לאחור  | 5          | Yes         |
 
-## Cardio (18)
+## Cardio (17)
 
 | Equipment                 | Exercise                       | Hebrew                          | Difficulty | Description |
 | ------------------------- | ------------------------------ | ------------------------------- | ---------- | ----------- |
@@ -419,7 +405,6 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Ladder, cones and hurdles | Lateral Cone Jumps             | קפיצות לצד מעל קונוס            | 3          | Yes         |
 | Ladder, cones and hurdles | Lateral Hurdle Run             | ריצה לצד מעל משוכות             | 3          | Yes         |
 | BOSU                      | BOSU Toe Taps                  | נגיעות בהונות על בוסו           | 3          | Yes         |
-| Bodyweight                | Sprinter Pulls                 | משיכות אצן                      | 3          | No          |
 | Ladder, cones and hurdles | Agility Ladder Lateral Shuffle | סולם זריזות: דשדוש לצד          | 4          | Yes         |
 | Ladder, cones and hurdles | Multidirectional Ladder Drill  | סולם זריזות: תנועה לכל הכיוונים | 4          | No          |
 | Ladder, cones and hurdles | Lateral Zig-zag                | זיגזג בין קונוסים               | 4          | Yes         |
@@ -430,7 +415,7 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Battle ropes              | Lateral Rope Waves             | גלים לצדדים בחבלים              | 4          | Yes         |
 | Battle ropes              | Rope Circles                   | מעגלים בחבלים                   | 4          | Yes         |
 
-## Stretching and mobility (43)
+## Stretching and mobility (42)
 
 | Equipment  | Exercise                              | Hebrew                        | Difficulty | Description |
 | ---------- | ------------------------------------- | ----------------------------- | ---------- | ----------- |
@@ -476,7 +461,6 @@ Chosen with the ACE exercise list as a guide; names, descriptions and difficulty
 | Bodyweight | Supine IT Band Stretch                | מתיחת צד הירך בשכיבה          | 2          | Yes         |
 | Bodyweight | Supine Spinal Twist                   | סיבוב גב בשכיבה               | 2          | Yes         |
 | Bodyweight | Lunge with Elbow to Instep            | מכרע עם מרפק לכף הרגל         | 3          | Yes         |
-| Bodyweight | Spinal Twist with Push-Pull           | סיבוב גב עם דחיפה ומשיכה      | 4          | No          |
 
 ## Other (3)
 
