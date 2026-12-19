@@ -39,6 +39,12 @@ export const useApproveCoach = () =>
     await supabase.rpc('admin_approve_coach', { p_coach_id: coachId }).throwOnError();
   });
 
+/** Deletes a waiting coach's account and everything they filled in. */
+export const useDeclineCoach = () =>
+  usePeopleMutation(async (coachId: string) => {
+    await supabase.rpc('admin_decline_coach', { p_coach_id: coachId }).throwOnError();
+  });
+
 async function fetchCoachDetails(): Promise<CoachDetails[]> {
   const { data } = await supabase.from('coach_details').select('*').throwOnError();
   return data;

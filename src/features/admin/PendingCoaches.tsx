@@ -7,7 +7,7 @@ import { Spinner } from '@/components/Spinner';
 import { planNameKey } from '@/features/auth/plans';
 import { formatDate } from '@/lib/dates';
 import type { CoachDetails } from '@/types/models';
-import { useApproveCoach, useCoachDetails, type Person } from './api';
+import { useApproveCoach, useCoachDetails, useDeclineCoach, type Person } from './api';
 
 const FIELDS = [
   ['phone', 'auth.phone'],
@@ -52,7 +52,8 @@ export function PendingCoaches({ coaches }: { coaches: Person[] }) {
 function PendingCoach({ coach, details }: { coach: Person; details: CoachDetails | undefined }) {
   const { t, i18n } = useTranslation();
   const approve = useApproveCoach();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const decline = useDeclineCoach();
+  const [confirming, setConfirming] = useState<'approve' | 'decline'>();
   const name = coach.full_name;
 
   return (
@@ -84,17 +85,29 @@ function PendingCoach({ coach, details }: { coach: Person; details: CoachDetails
           </div>
         ))}
       </dl>
-      <div className="border-t border-amber-200 pt-3">
-        <Button onClick={() => setIsConfirming(true)}>{t('admin.approve')}</Button>
+      <div className="flex flex-wrap gap-2 border-t border-amber-200 pt-3">
+        <Button onClick={() => setConfirming('approve')}>{t('admin.approve')}</Button>
+        <Button variant="secondary" onClick={() => setConfirming('decline')}>
+          {t('admin.decline')}
+        </Button>
       </div>
-      {isConfirming && (
+      {confirming === 'approve' && (
         <ConfirmDialog
           title={t('admin.approveTitle', { name })}
           body={t('admin.approveBody', { name })}
           confirmLabel={t('admin.approve')}
           onConfirm={() => approve.mutateAsync(coach.id)}
-          onClose={() => setIsConfirming(false)}
+          onClose={() => setConfirming(undefined)}
           tone="primary"
+        />
+      )}
+      {confirming === 'decline' && (
+        <ConfirmDialog
+          title={t('admin.declineTitle', { name })}
+          body={t('admin.declineBody')}
+          confirmLabel={t('admin.decline')}
+          onConfirm={() => decline.mutateAsync(coach.id)}
+          onClose={() => setConfirming(undefined)}
         />
       )}
     </li>

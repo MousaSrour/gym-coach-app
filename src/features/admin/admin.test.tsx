@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { backend, resetBackend, signIn, supabase } from '@/test/fakeSupabase';
 import { renderApp } from '@/test/renderApp';
 import type { Profile } from '@/types/models';
@@ -100,4 +100,35 @@ it('invites coaches, not clients', async () => {
   await user.click(await screen.findByRole('button', { name: 'Invite coach' }));
   expect(screen.getByRole('dialog', { name: 'Invite a coach' })).toBeInTheDocument();
   expect(screen.getByLabelText("Coach's name")).toBeInTheDocument();
+});
+
+describe('a coach who waits for approval', () => {
+  beforeEach(() => {
+    backend.people.push({ ...coach('shir', 'Shir'), awaiting_approval: true });
+    backend.tables.coach_details = [{ coach_id: 'shir', plan: 'pro', phone: '050' }];
+  });
+
+  it.each([
+    ['Approve coach', 'Approve Shir?', 'admin_approve_coach'],
+    ['Decline', 'Decline Shir?', 'admin_decline_coach'],
+  ])('is handled by "%s" only after a confirmation', async (button, title, action) => {
+    const { user } = renderApp('/admin/coaches');
+    await user.click((await card('Shir')).getByRole('button', { name: button }));
+    expect(supabase.rpc).not.toHaveBeenCalledWith(action, expect.anything());
+    const dialog = within(screen.getByRole('dialog', { name: title }));
+    backend.people = backend.people.filter(({ id }) => id !== 'shir');
+    await user.click(dialog.getByRole('button', { name: button }));
+    expect(supabase.rpc).toHaveBeenCalledWith(action, { p_coach_id: 'shir' });
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('listitem', { name: 'Shir' })).not.toBeInTheDocument(),
+    );
+  });
+
+  it('stays when the admin cancels declining', async () => {
+    const { user } = renderApp('/admin/coaches');
+    await user.click((await card('Shir')).getByRole('button', { name: 'Decline' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await card('Shir')).toBeTruthy();
+    expect(supabase.rpc).not.toHaveBeenCalledWith('admin_decline_coach', expect.anything());
+  });
 });

@@ -417,6 +417,9 @@
     "approve": "Approve coach",
     "approveTitle": "Approve {{name}}?",
     "approveBody": "Once approved, {{name}} can log in, invite clients and build their plans.",
+    "decline": "Decline",
+    "declineTitle": "Decline {{name}}?",
+    "declineBody": "This deletes the account and all the details they filled in. It can't be undone. They won't get a message about it, and they can sign up again.",
     "plan": "Plan"
   },
   "animation": {

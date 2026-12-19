@@ -65,6 +65,50 @@ describe('coaches who sign up alone', () => {
   });
 });
 
+describe('declining a coach', () => {
+  const decline = (by: string | null, id: string) =>
+    db.as(by, `select admin_decline_coach($1)`, [id]);
+  const exists = async (id: string) =>
+    (await db.admin(`select id from auth.users where id = $1`, [id])).length === 1;
+
+  it('deletes everything about them, and they can sign up again', async () => {
+    const id = await db.signUp('declined@plans.test', { plan: 'pro', phone: '050' });
+    await decline(admin, id);
+    expect(await exists(id)).toBe(false);
+    for (const [table, column] of [
+      ['profiles', 'id'],
+      ['coach_details', 'coach_id'],
+      ['exercises', 'coach_id'],
+    ]) {
+      expect(await db.admin(`select 1 from ${table} where ${column} = $1`, [id])).toEqual([]);
+    }
+    expect(await db.signUp('declined@plans.test', { plan: 'start' })).toBeTruthy();
+  });
+
+  it('is for admins only', async () => {
+    const id = await db.signUp('safe@plans.test', { plan: 'pro' });
+    for (const someone of [coach, id, null]) {
+      await expect(decline(someone, id)).rejects.toThrow(/not_allowed|permission denied/);
+    }
+    expect(await exists(id)).toBe(true);
+  });
+
+  it('never deletes an approved coach, a client or an admin', async () => {
+    const client = await db.createClient(coach, 'kept@plans.test');
+    for (const id of [coach, client, admin]) {
+      await expect(decline(admin, id)).rejects.toThrow('user_not_found');
+      expect(await exists(id)).toBe(true);
+    }
+  });
+
+  it("doesn't make a used invite work again", async () => {
+    const code = await db.createInvite(admin, 'Once');
+    const id = await db.signUp('once@plans.test', { invite_code: code });
+    await decline(admin, id);
+    expect(await db.as(null, `select * from check_invite($1)`, [code])).toEqual([]);
+  });
+});
+
 describe('invites', () => {
   it('from an admin make a free pilot coach, whatever the form sends', async () => {
     const code = await db.createInvite(admin, 'Pilot');

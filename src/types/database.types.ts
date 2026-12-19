@@ -528,6 +528,10 @@ export type Database = {
         Args: { p_coach_id: string };
         Returns: undefined;
       };
+      admin_decline_coach: {
+        Args: { p_coach_id: string };
+        Returns: undefined;
+      };
       admin_people: {
         Args: never;
         Returns: {
