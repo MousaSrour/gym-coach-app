@@ -70,8 +70,8 @@ sign-up and password forms. **Keep this order**, or nobody can log in:
 
 1. In Cloudflare, open **Turnstile** and add a widget in **Managed** mode for the app's address, such
    as `your-project.pages.dev`. It gives you a site key (public) and a secret key.
-2. Set `VITE_TURNSTILE_SITE_KEY` to the site key, where `VITE_SUPABASE_URL` is set for the build, and
-   start a new deployment. Check that you can still log in.
+2. Put the site key in `.env.production` as `VITE_TURNSTILE_SITE_KEY`, upload the change and wait for
+   the new version. Check that you can still log in.
 3. In Supabase, open the **CAPTCHA protection** setting under **Authentication**, switch it on, choose
    Turnstile, paste the **secret key** and save.
 

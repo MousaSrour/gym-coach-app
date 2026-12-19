@@ -6,10 +6,11 @@ dist
 .vscode/*
 !.vscode/extensions.json
 
-# Secrets: only .env.example is committed
+# Secrets. The two committed files hold only public values.
 .env
 .env.*
 !.env.example
+!.env.production
 
 supabase/.branches
 supabase/.temp
