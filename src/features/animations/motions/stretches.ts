@@ -23,10 +23,10 @@ import {
   type Body,
 } from './helpers';
 
-const DOWN = v(0, -1, 0);
-const stretching: Motion['muscles'] = { main: [], helping: [] };
+export const DOWN = v(0, -1, 0);
+export const stretching: Motion['muscles'] = { main: [], helping: [] };
 /** Into the stretch slowly, hold it, and come back. */
-const HOLD: Motion['tempo'] = [1.9, 2.4, 1.7, 0.6];
+export const HOLD: Motion['tempo'] = [1.9, 2.4, 1.7, 0.6];
 const standing: Body = { hips: v(0, STANDING, -0.03), lean: 0, legs: bothLegs(stand()) };
 const relaxed = bothArms({ swing: 3, out: 7, bend: 7 });
 const wall = (z: number): Prop => {
@@ -50,12 +50,17 @@ const aboveKnees = (angle: number, z: number) => {
   return v(0, 0.06 + BODY.thigh * Math.cos(a), z + BODY.thigh * Math.sin(a));
 };
 
-const shoulderOf = (body: Body, sign: 1 | -1) => {
+export const shoulderOf = (body: Body, sign: 1 | -1) => {
   const { origin, side } = frameAt(body, BODY.shoulderHeight);
   return origin.addScaledVector(side, sign * BODY.shoulderWidth);
 };
 /** An arm with the elbow in the direction of a point, and the hand on from there. */
-const bentArm = (shoulder: Vector3, towards: Vector3, forearm: Vector3, palm?: Vector3): Arm => {
+export const bentArm = (
+  shoulder: Vector3,
+  towards: Vector3,
+  forearm: Vector3,
+  palm?: Vector3,
+): Arm => {
   const elbow = shoulder.clone().add(towards.clone().sub(shoulder).setLength(BODY.upperArm));
   const grip = elbow.clone().add(forearm.clone().setLength(BODY.forearm + BODY.grip));
   return { grip, elbow: elbow.sub(shoulder.clone().lerp(grip, 0.5)), palm };

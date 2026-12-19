@@ -393,7 +393,7 @@ const balance: Motion = {
  * Lying on the right side, facing the person's left. The legs point to -z and
  * the lower arm is stretched out under the head.
  */
-const onSide = (legs: Pose['legs']): Pose => {
+export const onSide = (legs: Pose['legs']): Pose => {
   const body: Body = { hips: v(0, 0.168, -0.05), lean: 81, roll: 90, legs };
   const { z } = frameAt(body, BODY.shoulderHeight).origin;
   return {
@@ -405,7 +405,7 @@ const onSide = (legs: Pose['legs']): Pose => {
   };
 };
 /** A straight leg lying on the side, `up` degrees from the floor and `back` metres behind. */
-const sideLeg = (hipY: number, up: number, back = 0): LegTo => {
+export const sideLeg = (hipY: number, up: number, back = 0): LegTo => {
   const a = degToRad(up);
   const length = 0.842;
   return {
@@ -414,7 +414,7 @@ const sideLeg = (hipY: number, up: number, back = 0): LegTo => {
     toes: v(1, 0, -0.12),
   };
 };
-const LOWER_HIP = 0.168 - 0.095;
+export const LOWER_HIP = 0.168 - 0.095;
 const UPPER_HIP = 0.168 + 0.095;
 
 const sideAbduction: Motion = {
