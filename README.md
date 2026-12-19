@@ -214,7 +214,7 @@ In the Supabase dashboard, under **Authentication**:
    same email. The permission is used up once the account exists.
 3. Log in to the app as the admin and invite the coaches under **Coaches**.
 
-Every new coach starts with their own copy of a library of 120 exercises.
+Every approved coach starts with their own copy of a library of 120 exercises.
 
 ### 6. Connect the app
 

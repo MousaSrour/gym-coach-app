@@ -18,6 +18,7 @@ import { PlanPrice } from './PlanPrice';
 import { PLANS, type Plan } from './plans';
 import { RadioCard } from './RadioCard';
 import { TextLink } from './TextLink';
+import { useRobotCheck } from './useRobotCheck';
 
 const ACCOUNT_FIELDS = {
   fullName: validators.required,
@@ -174,9 +175,10 @@ interface PaymentStepProps {
 
 function PaymentStep({ plan, account, onChangePlan, onBack }: PaymentStepProps) {
   const { t, i18n } = useTranslation();
+  const { robotBox, checkRobot } = useRobotCheck();
   const form = useForm({
     fields: {},
-    submit: () => {
+    submit: async () => {
       const { email, password, fullName, ...coach } = account;
       return signUpAsCoach({
         email: email.trim(),
@@ -185,6 +187,7 @@ function PaymentStep({ plan, account, onChangePlan, onBack }: PaymentStepProps) 
         locale: i18n.language,
         plan: plan.id,
         coach,
+        captchaToken: await checkRobot(),
       });
     },
     errorKey: authErrorKey,
@@ -209,6 +212,7 @@ function PaymentStep({ plan, account, onChangePlan, onBack }: PaymentStepProps) 
       </section>
       <PaymentPreview />
       {form.errorMessage && <Alert>{form.errorMessage}</Alert>}
+      <div ref={robotBox} className="empty:hidden" />
       <div className="flex gap-3">
         <Button variant="secondary" onClick={onBack} disabled={form.isPending}>
           {t('common.back')}

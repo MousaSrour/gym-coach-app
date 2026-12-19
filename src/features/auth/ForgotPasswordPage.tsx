@@ -8,14 +8,16 @@ import { sendPasswordReset } from './api';
 import { authErrorKey } from './authErrors';
 import { EmailField } from './EmailField';
 import { TextLink } from './TextLink';
+import { useRobotCheck } from './useRobotCheck';
 import { useForm } from '@/lib/useForm';
 import { validators } from '@/lib/validation';
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
+  const { robotBox, checkRobot } = useRobotCheck();
   const form = useForm({
     fields: { email: validators.email },
-    submit: ({ email }) => sendPasswordReset(email.trim()),
+    submit: async ({ email }) => sendPasswordReset(email.trim(), await checkRobot()),
     errorKey: authErrorKey,
   });
 
@@ -40,6 +42,7 @@ export function ForgotPasswordPage() {
       <form onSubmit={form.onSubmit} noValidate className="space-y-5">
         {form.errorMessage && <Alert>{form.errorMessage}</Alert>}
         <EmailField {...form.fieldProps('email')} />
+        <div ref={robotBox} className="empty:hidden" />
         <Button type="submit" className="w-full" isLoading={form.isPending}>
           {t('auth.forgotAction')}
         </Button>

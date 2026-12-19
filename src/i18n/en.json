@@ -129,6 +129,7 @@
     "weakPassword": "This password is too easy to guess. Choose a stronger one.",
     "samePassword": "Choose a password that's different from your current one",
     "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+    "robotCheck": "We couldn't check that you're not a robot. Check your connection, turn off any ad blocker and try again.",
     "inviteUsed": "We couldn't create the account. The invite may have just expired or been used.",
     "network": "Can't reach the server. Check your connection and try again.",
     "unknown": "Something went wrong. Please try again.",

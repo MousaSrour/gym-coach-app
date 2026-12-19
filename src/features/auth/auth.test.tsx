@@ -110,6 +110,7 @@ describe('login', () => {
     expect(supabase.auth.signInWithPassword).toHaveBeenLastCalledWith({
       email: 'mousa@example.com',
       password: 'secret-1',
+      options: {},
     });
   });
 });

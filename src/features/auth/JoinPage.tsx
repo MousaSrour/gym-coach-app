@@ -15,6 +15,7 @@ import { CoachFields } from './CoachFields';
 import { coachFields } from './coachRules';
 import { EmailField } from './EmailField';
 import { TextLink } from './TextLink';
+import { useRobotCheck } from './useRobotCheck';
 import { useForm } from '@/lib/useForm';
 import { validators } from '@/lib/validation';
 
@@ -85,6 +86,7 @@ interface JoinFormProps {
 
 function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
   const { t, i18n } = useTranslation();
+  const { robotBox, checkRobot } = useRobotCheck();
   const isCoach = invite.role === 'coach';
   // A coach also tells the admin who they are. A client's form has none of these
   // fields, so nothing checks or sends them.
@@ -96,7 +98,7 @@ function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
       password: validators.newPassword,
       ...extraFields,
     },
-    submit: ({ email, password, fullName, ...details }) => {
+    submit: async ({ email, password, fullName, ...details }) => {
       onSubmitted();
       return joinWithInvite({
         email: email.trim(),
@@ -105,6 +107,7 @@ function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
         inviteCode: code,
         locale: i18n.language,
         coach: isCoach ? details : undefined,
+        captchaToken: await checkRobot(),
       });
     },
     errorKey: (error) => authErrorKey(error, 'signup'),
@@ -148,6 +151,7 @@ function JoinForm({ code, invite, onSubmitted }: JoinFormProps) {
           {...form.fieldProps('password')}
         />
         {isCoach && <CoachFields fieldProps={form.fieldProps} />}
+        <div ref={robotBox} className="empty:hidden" />
         <Button type="submit" className="w-full" isLoading={form.isPending}>
           {t('auth.joinAction')}
         </Button>

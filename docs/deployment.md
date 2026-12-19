@@ -63,6 +63,21 @@ In the Supabase dashboard, under **Authentication → URL Configuration**:
 
 Without this, the links in password reset emails open the wrong address.
 
+### Robot check
+
+Anyone can open the coach sign-up, so Cloudflare Turnstile (free) keeps robots out of the login,
+sign-up and password forms. **Keep this order**, or nobody can log in:
+
+1. In Cloudflare, open **Turnstile** and add a widget in **Managed** mode for the app's address, such
+   as `your-project.pages.dev`. It gives you a site key (public) and a secret key.
+2. Set `VITE_TURNSTILE_SITE_KEY` to the site key, where `VITE_SUPABASE_URL` is set for the build, and
+   start a new deployment. Check that you can still log in.
+3. In Supabase, open the **CAPTCHA protection** setting under **Authentication**, switch it on, choose
+   Turnstile, paste the **secret key** and save.
+
+If logging in fails afterwards, switch the setting in Supabase off again; that works at once.
+`npm run test-clients` and a local app without a site key can't log in while it is on.
+
 ## 4. Keep Supabase awake
 
 Supabase pauses free projects after about 7 days with little activity. The **Keep Supabase awake**

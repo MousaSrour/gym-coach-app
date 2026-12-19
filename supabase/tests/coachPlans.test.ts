@@ -30,11 +30,16 @@ describe('coaches who sign up alone', () => {
     expect(await db.as(id, `select id from exercises`)).toEqual([]);
   });
 
-  it('can work once an admin approves them', async () => {
+  it('can work and get the library once an admin approves them', async () => {
     const id = await db.signUp('approved@plans.test', { plan: 'pro' });
+    const owned = () => db.admin(`select id from exercises where coach_id = $1`, [id]);
+    // Fake sign-ups must not be able to fill the database.
+    expect(await owned()).toEqual([]);
     await db.as(admin, `select admin_approve_coach($1)`, [id]);
     expect(await db.createInvite(id)).toBeTruthy();
-    expect((await db.as(id, `select id from exercises limit 1`)).length).toBe(1);
+    const library = await db.admin(`select 1 from private.exercise_library`);
+    expect(await db.as(id, `select id from exercises`)).toHaveLength(library.length);
+    expect(await owned()).toHaveLength(library.length);
   });
 
   it.each<Record<string, string>>([

@@ -17,8 +17,16 @@ export async function saveLocale(userId: string, locale: Language): Promise<void
   await supabase.from('profiles').update({ locale }).eq('id', userId).throwOnError();
 }
 
-export async function logIn(email: string, password: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+export async function logIn(
+  email: string,
+  password: string,
+  captchaToken: string | undefined,
+): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  });
   if (error) throw error;
 }
 
@@ -55,6 +63,8 @@ interface AccountInput {
   password: string;
   fullName: string;
   locale: string;
+  /** Proof that this isn't a robot, when that check is switched on. */
+  captchaToken: string | undefined;
 }
 
 interface JoinInput extends AccountInput {
@@ -76,20 +86,24 @@ export const signUpAsCoach = ({ plan, coach, ...account }: CoachSignUpInput) =>
   createAccount(account, { ...coach, plan });
 
 async function createAccount(
-  { email, password, fullName, locale }: AccountInput,
+  { email, password, fullName, locale, captchaToken }: AccountInput,
   details: object,
 ): Promise<{ needsConfirmation: boolean }> {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { ...details, full_name: fullName, locale } },
+    options: { captchaToken, data: { ...details, full_name: fullName, locale } },
   });
   if (error) throw error;
   return { needsConfirmation: !data.session };
 }
 
-export async function sendPasswordReset(email: string): Promise<void> {
+export async function sendPasswordReset(
+  email: string,
+  captchaToken: string | undefined,
+): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    captchaToken,
     redirectTo: `${window.location.origin}/reset-password`,
   });
   if (error) throw error;

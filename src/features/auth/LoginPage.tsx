@@ -6,14 +6,16 @@ import { logIn } from './api';
 import { authErrorKey } from './authErrors';
 import { EmailField } from './EmailField';
 import { TextLink } from './TextLink';
+import { useRobotCheck } from './useRobotCheck';
 import { useForm } from '@/lib/useForm';
 import { validators } from '@/lib/validation';
 
 export function LoginPage() {
   const { t } = useTranslation();
+  const { robotBox, checkRobot } = useRobotCheck();
   const form = useForm({
     fields: { email: validators.email, password: validators.required },
-    submit: ({ email, password }) => logIn(email.trim(), password),
+    submit: async ({ email, password }) => logIn(email.trim(), password, await checkRobot()),
     errorKey: authErrorKey,
   });
 
@@ -30,6 +32,7 @@ export function LoginPage() {
           autoComplete="current-password"
           {...form.fieldProps('password')}
         />
+        <div ref={robotBox} className="empty:hidden" />
         <Button type="submit" className="w-full" isLoading={form.isPending}>
           {t('auth.loginAction')}
         </Button>
