@@ -15,6 +15,7 @@ beforeEach(() => {
   resetBackend();
   signIn(profile('admin'));
   backend.level = 'aal1';
+  sessionStorage.clear();
 });
 
 describe('an admin who logged in with only a password', () => {
@@ -62,6 +63,20 @@ describe('an admin who logged in with only a password', () => {
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect((await screen.findAllByRole('link', { name: 'Coaches' })).length).toBeGreaterThan(0);
     expect(mfa.challengeAndVerify).toHaveBeenCalledWith({ factorId: 'new', code: '654321' });
+  });
+
+  it('can connect an app another time', async () => {
+    const { user } = renderApp('/admin');
+    await user.click(await screen.findByRole('button', { name: 'Not now' }));
+    expect((await screen.findAllByRole('link', { name: 'Coaches' })).length).toBeGreaterThan(0);
+  });
+
+  it('cannot skip the code once an app is connected', async () => {
+    sessionStorage.setItem('second-step-postponed', 'yes');
+    backend.factors = [{ id: 'phone', status: 'verified' }];
+    renderApp('/admin');
+    expect(await screen.findByLabelText('6-digit code')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Not now' })).not.toBeInTheDocument();
   });
 
   it('needs the code to choose a new password too', async () => {

@@ -11,6 +11,13 @@ type SecondStepStatus =
   /** No authenticator app is connected yet. */
   | { step: 'setup' };
 
+/**
+ * Connecting an app can wait until the next visit. This only works while the
+ * database doesn't ask for the code yet; afterwards a postponing admin has no rights.
+ */
+const POSTPONED = 'second-step-postponed';
+export const postponeSetup = () => sessionStorage.setItem(POSTPONED, 'yes');
+
 async function fetchStatus(): Promise<SecondStepStatus> {
   const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (level.error) throw level.error;
@@ -19,7 +26,8 @@ async function fetchStatus(): Promise<SecondStepStatus> {
   if (factors.error) throw factors.error;
   // `totp` holds only apps that were confirmed with a code.
   const app = factors.data.totp[0];
-  return app ? { step: 'code', factorId: app.id } : { step: 'setup' };
+  if (app) return { step: 'code', factorId: app.id };
+  return sessionStorage.getItem(POSTPONED) ? { step: 'done' } : { step: 'setup' };
 }
 
 const statusKey = (userId: string) => ['second-step', userId];

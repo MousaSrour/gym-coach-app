@@ -10,7 +10,13 @@ import { useForm } from '@/lib/useForm';
 import { validators } from '@/lib/validation';
 import { logOut } from './api';
 import { authErrorKey } from './authErrors';
-import { sendCode, startSetup, useSecondStep, useSecondStepDone } from './secondStepApi';
+import {
+  postponeSetup,
+  sendCode,
+  startSetup,
+  useSecondStep,
+  useSecondStepDone,
+} from './secondStepApi';
 
 interface SecondStepProps {
   userId: string;
@@ -59,6 +65,16 @@ function Setup({ onDone }: { onDone: () => void }) {
         {setup.error && <Alert>{t(authErrorKey(setup.error))}</Alert>}
         <Button className="mt-4 w-full" isLoading={setup.isPending} onClick={() => setup.mutate()}>
           {t('secondStep.start')}
+        </Button>
+        <Button
+          variant="secondary"
+          className="mt-4 w-full"
+          onClick={() => {
+            postponeSetup();
+            onDone();
+          }}
+        >
+          {t('secondStep.later')}
         </Button>
       </>
     );
