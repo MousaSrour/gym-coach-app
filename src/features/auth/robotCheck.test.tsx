@@ -12,6 +12,14 @@ const render = vi.fn<(box: HTMLElement, options: Options) => string>();
 const remove = vi.fn();
 const script = () => document.querySelector<HTMLScriptElement>('script[src*="turnstile"]');
 
+/** The page asks for the script just after it appears, so wait for it. */
+const requestedScript = () =>
+  vi.waitFor(() => {
+    const element = script();
+    if (!element) throw new Error('not requested yet');
+    return element;
+  });
+
 beforeEach(() => {
   resetBackend();
   vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key');
@@ -31,10 +39,10 @@ async function logIn(user: ReturnType<typeof userEvent.setup>) {
 it('explains a blocked script and downloads it again on the next try', async () => {
   const { user } = renderApp('/login');
   await screen.findByLabelText('Email');
-  script()!.onerror!(new Event('error'));
+  (await requestedScript()).onerror!(new Event('error'));
   expect(script()).toBeNull();
   await logIn(user);
-  script()!.onerror!(new Event('error'));
+  (await requestedScript()).onerror!(new Event('error'));
   expect(await screen.findByRole('alert')).toHaveTextContent("you're not a robot");
   expect(supabase.auth.signInWithPassword).not.toHaveBeenCalled();
 
@@ -47,7 +55,7 @@ it('explains a blocked script and downloads it again on the next try', async () 
     error: new AuthApiError('captcha', 400, 'captcha_failed'),
   });
   Object.assign(window, { turnstile: { render, remove } });
-  script()!.onload!(new Event('load'));
+  (await requestedScript()).onload!(new Event('load'));
   expect(await screen.findByRole('alert')).toHaveTextContent("you're not a robot");
   expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith(
     expect.objectContaining({ options: { captchaToken: 'proof' } }),
