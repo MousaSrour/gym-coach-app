@@ -33,6 +33,7 @@ The interface is in Hebrew (right to left) and English. Everything runs on free 
 
 - Overview of the gym: who trained in the last 7 days, who didn't and who is waiting for a plan
 - Invite pilot coaches for free, approve or decline coaches who signed up by themselves, and see each coach's plan
+- Log in with a password and a code from an authenticator app
 - Pause anyone's access, and move a client with plan and history to another coach
 
 **Coach**

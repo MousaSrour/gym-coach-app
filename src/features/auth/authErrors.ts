@@ -10,6 +10,8 @@ const KEY_BY_CODE = {
   email_address_invalid: 'errors.invalidEmail',
   weak_password: 'errors.weakPassword',
   same_password: 'errors.samePassword',
+  mfa_verification_failed: 'errors.wrongCode',
+  mfa_challenge_expired: 'errors.wrongCode',
   captcha_failed: 'errors.robotCheck',
   over_request_rate_limit: 'errors.rateLimited',
   over_email_send_rate_limit: 'errors.rateLimited',

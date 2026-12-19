@@ -7,6 +7,9 @@ import { FullPageSpinner, StartupSpinner } from '@/components/Spinner';
 import type { UserRole } from '@/types/models';
 import { logOut } from './api';
 import { useAuth } from './authContext';
+import { AuthLayout } from './AuthLayout';
+import { SecondStep } from './SecondStep';
+import { useSecondStep } from './secondStepApi';
 
 const HOME: Record<UserRole, string> = { admin: '/admin', coach: '/coach', client: '/' };
 
@@ -65,7 +68,17 @@ export function RequireRole({ role }: { role: UserRole }) {
     );
   }
   if (auth.profile.role !== role) return <Navigate to={HOME[auth.profile.role]} replace />;
-  return <Outlet />;
+  return role === 'admin' ? <AdminOutlet userId={auth.profile.id} /> : <Outlet />;
+}
+
+function AdminOutlet({ userId }: { userId: string }) {
+  const isDone = useSecondStep(userId).data?.step === 'done';
+  if (isDone) return <Outlet />;
+  return (
+    <AuthLayout>
+      <SecondStep userId={userId}>{null}</SecondStep>
+    </AuthLayout>
+  );
 }
 
 /** Login and "forgot password" make no sense for somebody who is signed in. */

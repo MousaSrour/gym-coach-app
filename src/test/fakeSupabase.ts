@@ -16,6 +16,9 @@ export const backend = {
   people: [] as Person[],
   /** Rows per table. Filters work; embedded rows must already be in place. */
   tables: {} as Record<string, Row[]>,
+  /** "aal2" once the code from an authenticator app was entered. */
+  level: 'aal2' as 'aal1' | 'aal2',
+  factors: [] as { id: string; status: 'verified' | 'unverified' }[],
 };
 
 const listeners = new Set<Listener>();
@@ -123,6 +126,23 @@ export const supabase = {
     signUp: vi.fn(),
     updateUser: vi.fn(),
     resetPasswordForEmail: vi.fn(),
+    mfa: {
+      getAuthenticatorAssuranceLevel: vi.fn(() =>
+        Promise.resolve({ data: { currentLevel: backend.level }, error: null }),
+      ),
+      listFactors: vi.fn(() =>
+        Promise.resolve({
+          data: {
+            all: backend.factors,
+            totp: backend.factors.filter(({ status }) => status === 'verified'),
+          },
+          error: null,
+        }),
+      ),
+      unenroll: vi.fn(() => Promise.resolve({ error: null })),
+      enroll: vi.fn(),
+      challengeAndVerify: vi.fn(),
+    },
     signOut: vi.fn(() => {
       backend.session = null;
       listeners.forEach((listener) => listener('SIGNED_OUT', null));
@@ -142,7 +162,15 @@ export const supabase = {
 };
 
 export function resetBackend(): void {
-  Object.assign(backend, { session: null, profile: null, invite: null, people: [], tables: {} });
+  Object.assign(backend, {
+    session: null,
+    profile: null,
+    invite: null,
+    people: [],
+    tables: {},
+    level: 'aal2',
+    factors: [],
+  });
   listeners.clear();
   vi.clearAllMocks();
 }

@@ -78,6 +78,20 @@ sign-up and password forms. **Keep this order**, or nobody can log in:
 If logging in fails afterwards, switch the setting in Supabase off again; that works at once.
 `npm run test-clients` and a local app without a site key can't log in while it is on.
 
+### The admin's phone code
+
+An admin logs in with a password and a 6-digit code from an authenticator app. The app asks to connect
+one at the first login. The database gives an admin no rights without the code, so connect the app
+right after creating the account.
+
+**Lost phone:** run this in Supabase's **SQL Editor** with the admin's email. The next login asks to
+connect an app again.
+
+```sql
+delete from auth.mfa_factors
+where user_id = (select id from auth.users where email = 'admin@example.com');
+```
+
 ## 4. Keep Supabase awake
 
 Supabase pauses free projects after about 7 days with little activity. The **Keep Supabase awake**

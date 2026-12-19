@@ -22,6 +22,9 @@ const SUPABASE_STUB = `
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $$;
+  create function auth.jwt() returns jsonb language sql stable as $$
+    select nullif(current_setting('request.jwt.claims', true), '')::jsonb
+  $$;
   grant usage on schema public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;
@@ -55,9 +58,14 @@ export class TestDb {
     userId: string | null,
     sql: string,
     params: unknown[] = [],
+    /** "aal1" is a login with only a password. */
+    level: 'aal1' | 'aal2' = 'aal2',
   ): Promise<T[]> {
     const result = await this.pg.transaction(async (tx): Promise<Results<T>> => {
       await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [userId ?? '']);
+      await tx.query(`select set_config('request.jwt.claims', $1, true)`, [
+        JSON.stringify(userId ? { sub: userId, aal: level } : {}),
+      ]);
       await tx.exec(`set local role ${userId ? 'authenticated' : 'anon'}`);
       return tx.query<T>(sql, params);
     });

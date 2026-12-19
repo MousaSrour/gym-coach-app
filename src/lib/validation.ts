@@ -22,6 +22,11 @@ const email: Validator = (value) =>
 const newPassword: Validator = (value) =>
   value.length >= MIN_PASSWORD_LENGTH ? undefined : { key: 'errors.passwordTooShort' };
 
+/** The six digits of an authenticator app, which shows them as "123 456". */
+const code: Validator = (value) =>
+  required(value) ??
+  (/^\d{6}$/.test(value.replace(/\s/g, '')) ? undefined : { key: 'errors.codeFormat' });
+
 /** An empty field is valid; combine with `required` when it must be filled in. */
 const number =
   (min: number, max: number): Validator =>
@@ -49,4 +54,4 @@ const all =
     return undefined;
   };
 
-export const validators = { none, required, email, newPassword, number, wholeNumber, all };
+export const validators = { none, required, email, newPassword, code, number, wholeNumber, all };

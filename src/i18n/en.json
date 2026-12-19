@@ -78,6 +78,22 @@
     "optionalLabel": "{{label}} (optional)",
     "joinPilot": "This invite is free. You don't need to choose a plan or pay."
   },
+  "secondStep": {
+    "title": "Enter the code",
+    "body": "Open the authenticator app on your phone and enter the 6-digit code for Fitnamo.",
+    "code": "6-digit code",
+    "confirm": "Confirm",
+    "lost": "Lost your phone? Whoever manages the app's Supabase project can reset this step.",
+    "setupTitle": "Protect the admin account",
+    "setupBody": "An admin sees everyone's name and email. So from now on, logging in also takes a code from your phone.",
+    "setupApp": "You need a free authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.",
+    "start": "I have the app, continue",
+    "scanTitle": "Scan the code",
+    "scanBody": "In the app, add an account and scan this picture. Then enter the 6 digits that the app shows.",
+    "qrLabel": "QR code for the authenticator app",
+    "openApp": "On your phone now? Open the app",
+    "manual": "Can't scan it? Type this key into the app:"
+  },
   "signup": {
     "loginLink": "Are you a coach? See the plans and sign up",
     "title": "Fitnamo for coaches",
@@ -141,7 +157,9 @@
     "consentRequired": "We need your consent to continue",
     "chooseOne": "Choose one of the options",
     "declarationRequired": "Accept the declaration to finish",
-    "adultsOnly": "The app is only for people aged {{min}} and over"
+    "adultsOnly": "The app is only for people aged {{min}} and over",
+    "wrongCode": "That code isn't right or has expired. Enter the newest one.",
+    "codeFormat": "Enter the 6 digits from the app"
   },
   "client": {
     "greeting": "Hello, {{name}}",

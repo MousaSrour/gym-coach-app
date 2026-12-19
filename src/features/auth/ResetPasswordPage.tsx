@@ -9,6 +9,7 @@ import { TextField } from '@/components/TextField';
 import { setNewPassword } from './api';
 import { useAuth } from './authContext';
 import { authErrorKey } from './authErrors';
+import { SecondStep } from './SecondStep';
 import { useForm } from '@/lib/useForm';
 import { validators } from '@/lib/validation';
 
@@ -38,7 +39,7 @@ export function ResetPasswordPage() {
     );
   }
 
-  return (
+  const page = (
     <>
       <h1 className="mb-6 text-3xl font-bold">{t('auth.resetTitle')}</h1>
       <form onSubmit={form.onSubmit} noValidate className="space-y-5">
@@ -56,5 +57,11 @@ export function ResetPasswordPage() {
         </Button>
       </form>
     </>
+  );
+  // Supabase changes an admin's password only after the code from their phone.
+  return auth.status === 'signedIn' && auth.profile.role === 'admin' ? (
+    <SecondStep userId={auth.profile.id}>{page}</SecondStep>
+  ) : (
+    page
   );
 }
