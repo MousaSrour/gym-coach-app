@@ -73,10 +73,10 @@ export async function checkForRobot(
         size: 'flexible',
         theme: 'light',
         retry: 'never',
+        // A checkbox is valid for two minutes. Somebody slower gets a new one.
+        'refresh-timeout': 'auto',
         callback: resolve,
         'error-callback': fail,
-        'timeout-callback': () => fail('timeout'),
-        'expired-callback': () => fail('expired'),
         'unsupported-callback': () => fail('unsupported'),
       });
     });

@@ -82,6 +82,24 @@ it('gets a new proof for every attempt and sends nothing when the check fails', 
   expect(supabase.auth.signInWithPassword).toHaveBeenCalledTimes(2);
 });
 
+it('keeps waiting for somebody who is slow to tick the box', async () => {
+  render.mockReturnValueOnce('widget');
+  const { user } = renderApp('/login');
+  await logIn(user);
+  await vi.waitFor(() => expect(render).toHaveBeenCalled());
+  const options = render.mock.lastCall![1];
+  // Cloudflare then shows a new box by itself, as long as we don't give up.
+  expect(options).toMatchObject({ 'refresh-timeout': 'auto' });
+  expect(options).not.toHaveProperty('timeout-callback');
+  supabase.auth.signInWithPassword.mockResolvedValueOnce({ error: null });
+  options.callback('late-proof');
+  await vi.waitFor(() =>
+    expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith(
+      expect.objectContaining({ options: { captchaToken: 'late-proof' } }),
+    ),
+  );
+});
+
 it('also protects password resets', async () => {
   render.mockImplementation((_, options) => {
     queueMicrotask(() => options.callback('reset-proof'));
