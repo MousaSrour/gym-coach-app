@@ -92,6 +92,19 @@ delete from auth.mfa_factors
 where user_id = (select id from auth.users where email = 'admin@example.com');
 ```
 
+### Error reports
+
+When something breaks in the live app, it sends a short report to [Sentry](https://sentry.io) (free
+plan). A report holds the kind of error, the place in the code, the screen without ids, the time and the
+browser. It holds no names, emails, answers or internet addresses: `src/lib/errorReports.ts` and
+`src/lib/sentry.ts` decide what goes in.
+
+1. Create the Sentry account with **European Union** as the data storage location. The app's security
+   rules (`public/_headers`) only allow Sentry's European address.
+2. Create a **Browser JavaScript** project and put its public DSN in `.env.production` as
+   `VITE_SENTRY_DSN`. Without it nothing is sent.
+3. In the project's **Security & Privacy** settings, turn on **Prevent Storing of IP Addresses**.
+
 ## 4. Keep Supabase awake
 
 Supabase pauses free projects after about 7 days with little activity. The **Keep Supabase awake**
