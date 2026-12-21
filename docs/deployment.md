@@ -104,6 +104,7 @@ browser. It holds no names, emails, answers or internet addresses: `src/lib/erro
 2. Create a **Browser JavaScript** project and put its public DSN in `.env.production` as
    `VITE_SENTRY_DSN`. Without it nothing is sent.
 3. In the project's **Security & Privacy** settings, turn on **Prevent Storing of IP Addresses**.
+   Then add the rule **Remove Anything** from `$user.geo.**`, or Sentry still stores the city.
 
 ## 4. Keep Supabase awake
 
