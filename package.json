@@ -17,6 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test-clients": "node --env-file=.env scripts/create-test-clients.mjs",
+    "backup": "node scripts/backup.ts",
+    "restore-file": "node scripts/restore-file.ts",
     "db:push": "npx --yes supabase@3 db push --remote",
     "gen:types": "npx --yes supabase@3 gen types typescript --remote --schema public > src/types/database.types.ts"
   },

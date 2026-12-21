@@ -133,6 +133,29 @@ repository. A successful ping doesn't count as activity.
 Supabase sends a warning email about a week before. A paused project can be restored for up to a year:
 open it in the Supabase dashboard and choose **Resume project**. The data is kept.
 
+### Backups
+
+Supabase's free plan keeps no backups. `npm run backup` copies all rows, logins included, to the folder
+`Fitnamo backups` in your Windows user folder. It only reads the database and uses the Supabase login of
+this computer. The newest 30 backups are kept, and `log.txt` lists every attempt.
+
+- **Every day:** run `powershell -ExecutionPolicy Bypass -File scripts/schedule-backup.ps1` once. If
+  there is no new backup for more than 3 days, a message appears on the screen.
+- **Keep the files private.** They hold health answers and password hashes. The code is on a public
+  GitHub page, so never store a backup there, and don't move the folder into OneDrive.
+- **Not included:** open sessions, authenticator apps and Supabase's own settings, such as the login
+  options and email sender.
+
+**To put lost data back:**
+
+1. Make a fresh backup first, so you can always return to today.
+2. Run `npm run restore-file -- "path to the backup"`. It writes a `.restore.sql` file and changes nothing.
+3. In an empty new project, first run the migrations. In the existing project, skip this step.
+4. Run `npx supabase db query --remote --file "path to the .restore.sql file"`, then delete that file.
+
+A restore only adds missing rows and never changes or deletes existing ones. It also brings back
+people who were deleted on purpose after the backup, so delete those again.
+
 ## 5. Before inviting real clients
 
 - [ ] Set up Gmail for password reset emails
