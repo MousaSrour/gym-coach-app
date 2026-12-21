@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { gzipSync } from 'node:zlib';
 import { MIGRATIONS_SQL, rowsSql, TABLES_SQL, type Backup, type Table } from './backupSql.ts';
 
@@ -26,9 +27,10 @@ function query<T>(sql: string): T[] {
   try {
     const file = join(temp, 'query.sql');
     writeFileSync(file, sql);
-    // npx is a .cmd file on Windows, so it needs a shell.
+    // npx is a .cmd file on Windows, so it needs a shell. Without `--agent no`
+    // the answer has another layout when an AI assistant runs this.
     const output = execFileSync(
-      `npx --yes supabase@3 db query --remote --read-only --output-format json --file "${file}"`,
+      `npx --yes supabase@3 db query --remote --read-only --output-format json --agent no --file "${file}"`,
       {
         cwd: resolve(import.meta.dirname, '..'),
         shell: true,
@@ -38,7 +40,7 @@ function query<T>(sql: string): T[] {
         stdio: ['ignore', 'pipe', 'pipe'],
       },
     );
-    return (JSON.parse(output.slice(output.indexOf('{'))) as { rows: T[] }).rows;
+    return JSON.parse(output) as T[];
   } finally {
     rmSync(temp, { recursive: true });
   }
@@ -82,26 +84,41 @@ function makeBackup(): string {
 const log = (line: string) =>
   appendFileSync(join(folder, 'log.txt'), `${new Date().toISOString()}  ${line}\n`);
 
+/** Says whether it worked. Every attempt ends up in the log. */
+function attempt(): boolean {
+  try {
+    const result = makeBackup();
+    log(result);
+    console.log(`Saved in ${folder}\n${result}`);
+    return true;
+  } catch (error) {
+    // The Supabase tool writes some errors to its normal output.
+    const {
+      stderr = '',
+      stdout = '',
+      message,
+    } = error as Error & Record<'stderr' | 'stdout', string>;
+    const reason = [message, stderr, stdout].join('\n').slice(0, 1500);
+    log(`FAILED: ${reason.trim()}`);
+    console.error(`No backup was made: ${reason}`);
+    return false;
+  }
+}
+
+const scheduled = process.argv.includes('--scheduled');
 mkdirSync(folder, { recursive: true });
-try {
-  const result = makeBackup();
-  log(result);
-  console.log(`Saved in ${folder}\n${result}`);
-} catch (error) {
-  // The Supabase tool writes some errors to its normal output.
-  const {
-    stderr = '',
-    stdout = '',
-    message,
-  } = error as Error & Record<'stderr' | 'stdout', string>;
-  const reason = [message, stderr, stdout].join('\n').slice(0, 1500);
-  log(`FAILED: ${reason.trim()}`);
-  console.error(`No backup was made: ${reason}`);
+let done = attempt();
+// Windows does not see that a hidden run failed, so it can't try again for us.
+for (let i = 0; scheduled && !done && i < 2; i++) {
+  await setTimeout(10 * 60_000);
+  done = attempt();
+}
+if (!done) {
   process.exitCode = 1;
   const last = saved().at(-1);
   const days = last ? (Date.now() - statSync(join(folder, last)).mtimeMs) / 86_400_000 : Infinity;
   // One missed day is normal, for example without internet. Longer needs a person.
-  if (process.argv.includes('--scheduled') && days > WARN_AFTER_DAYS) {
+  if (scheduled && days > WARN_AFTER_DAYS) {
     const text = `Fitnamo has had no new backup for more than ${WARN_AFTER_DAYS} days. Please tell whoever looks after the app.`;
     spawnSync('powershell', [
       '-NoProfile',

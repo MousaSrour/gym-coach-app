@@ -10,8 +10,8 @@ $action = New-ScheduledTaskAction -Execute 'conhost.exe' -WorkingDirectory $root
   -Argument "--headless `"$node`" scripts/backup.ts --scheduled"
 $trigger = New-ScheduledTaskTrigger -Daily -At '13:00'
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable `
-  -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 `
-  -RestartInterval (New-TimeSpan -Minutes 30) -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+  -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+  -ExecutionTimeLimit (New-TimeSpan -Hours 1)
 
 Register-ScheduledTask -TaskName 'Fitnamo backup' -Action $action -Trigger $trigger `
   -Settings $settings -Description 'Copies the Fitnamo database to this computer.' -Force
